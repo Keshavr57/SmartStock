@@ -17,8 +17,8 @@ interface PriceHistoryChartProps {
   onStats?: (stats: { periodReturn: number; high: number; low: number } | null) => void
 }
 
-const UP = '#16a34a'
-const DOWN = '#dc2626'
+const UP = '#149E6B'
+const DOWN = '#DD4A3F'
 const IST_OFFSET_S = 19800
 
 // Real daily/weekly closes for one stock, drawn with TradingView's lightweight-charts.
@@ -66,8 +66,8 @@ export default function PriceHistoryChart({ symbol, range, height = 220, onStats
     const color = up ? UP : DOWN
     const chart = createChart(containerRef.current, {
       height,
-      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#71717a', fontSize: 11 },
-      grid: { vertLines: { visible: false }, horzLines: { color: '#f4f4f5' } },
+      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#6F888C', fontSize: 11 },
+      grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(111,136,140,.18)' } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, timeVisible: range === '1M' },
       localization: { priceFormatter: (p: number) => `₹${p.toFixed(2)}` },
@@ -94,11 +94,11 @@ export default function PriceHistoryChart({ symbol, range, height = 220, onStats
       <div ref={containerRef} className={status === 'ready' ? '' : 'invisible'} />
       {status === 'loading' && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-6 h-6 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-4 border-mark border-t-transparent rounded-full animate-spin" />
         </div>
       )}
       {status === 'error' && (
-        <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-zinc-400">
+        <div className="absolute inset-0 flex items-center justify-center text-xs font-medium text-ink-400">
           Price history unavailable
         </div>
       )}

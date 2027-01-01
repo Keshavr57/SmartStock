@@ -10,8 +10,8 @@ interface BlotterPanelProps {
     extraTab?: { label: string; content: ReactNode }
 }
 
-const th = 'px-3 py-2 font-medium text-zinc-500 text-right first:text-left whitespace-nowrap'
-const td = 'px-3 py-2.5 text-right first:text-left whitespace-nowrap tabular-nums'
+const th = 'px-4 py-2 font-medium text-ink-500 text-right first:text-left whitespace-nowrap'
+const td = 'px-4 py-2 text-right first:text-left whitespace-nowrap tabular-nums'
 
 export default function BlotterPanel({ positions, orders, onSelect, extraTab }: BlotterPanelProps) {
     const [tab, setTab] = useState<'positions' | 'orders' | 'extra'>('positions')
@@ -31,14 +31,14 @@ export default function BlotterPanel({ positions, orders, onSelect, extraTab }: 
 
     return (
         <div>
-            <div className="flex gap-1 px-3 border-b border-zinc-200 dark:border-zinc-800">
+            <div className="flex gap-1 px-4 border-b border-ink-200 dark:border-ink-800">
                 {tabs.map(t => (
                     <button
                         key={t.id}
                         onClick={() => setTab(t.id)}
-                        className={`px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${tab === t.id
-                            ? 'border-[#630ed4] text-zinc-900 dark:text-zinc-100'
-                            : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'} ${t.id === 'extra' ? '2xl:hidden' : ''}`}
+                        className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${tab === t.id
+                            ? 'border-mark text-ink-900 dark:text-ink-100'
+                            : 'border-transparent text-ink-500 hover:text-ink-800 dark:hover:text-ink-200'} ${t.id === 'extra' ? '2xl:hidden' : ''}`}
                     >
                         {t.label}
                     </button>
@@ -50,16 +50,16 @@ export default function BlotterPanel({ positions, orders, onSelect, extraTab }: 
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead className="text-xs">
-                                <tr className="border-b border-zinc-100 dark:border-zinc-800">
+                                <tr className="border-b border-ink-100 dark:border-ink-800">
                                     <th className={th}>Instrument</th><th className={th}>Qty</th><th className={th}>Avg.</th>
                                     <th className={th}>LTP</th><th className={th}>Cur. value</th><th className={th}>P&amp;L</th>
                                     <th className={th}>Net chg.</th><th className={th}>Day P&amp;L</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                            <tbody className="divide-y divide-ink-100 dark:divide-ink-800">
                                 {positions.map(p => (
-                                    <tr key={p.symbol} onClick={() => onSelect(p.symbol)} className="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-                                        <td className={`${td} font-medium text-zinc-900 dark:text-zinc-100`}>{ticker(p.symbol)}</td>
+                                    <tr key={p.symbol} onClick={() => onSelect(p.symbol)} className="cursor-pointer hover:bg-ink-50 dark:hover:bg-ink-800/50">
+                                        <td className={`${td} font-medium text-ink-900 dark:text-ink-100`}>{ticker(p.symbol)}</td>
                                         <td className={td}>{p.quantity}</td>
                                         <td className={td}>{price(p.avgPrice)}</td>
                                         <td className={td}>{price(p.currentPrice)}</td>
@@ -70,9 +70,9 @@ export default function BlotterPanel({ positions, orders, onSelect, extraTab }: 
                                     </tr>
                                 ))}
                             </tbody>
-                            <tfoot className="border-t border-zinc-200 dark:border-zinc-700 text-sm">
+                            <tfoot className="border-t border-ink-200 dark:border-ink-700 text-sm">
                                 <tr>
-                                    <td className={`${td} text-zinc-500`} colSpan={4}>Total</td>
+                                    <td className={`${td} text-ink-500`} colSpan={4}>Total</td>
                                     <td className={td}>{rupees(totals.current)}</td>
                                     <td className={`${td} font-semibold ${trendClass(totalPnL)}`}>{signedRupees(totalPnL)}</td>
                                     <td className={`${td} ${trendClass(totalPnL)}`}>{totals.invested ? signedPct((totalPnL / totals.invested) * 100) : '—'}</td>
@@ -91,30 +91,30 @@ export default function BlotterPanel({ positions, orders, onSelect, extraTab }: 
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead className="text-xs">
-                                <tr className="border-b border-zinc-100 dark:border-zinc-800">
+                                <tr className="border-b border-ink-100 dark:border-ink-800">
                                     <th className={th}>Time</th><th className={th}>Type</th><th className={th}>Instrument</th>
                                     <th className={th}>Qty</th><th className={th}>Price</th><th className={th}>Value</th>
                                     <th className={th}>Charges</th><th className={th}>Realised P&amp;L</th><th className={th}>Status</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                            <tbody className="divide-y divide-ink-100 dark:divide-ink-800">
                                 {orders.map(o => (
-                                    <tr key={o.orderId} onClick={() => onSelect(o.symbol)} className="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-                                        <td className={`${td} text-zinc-500`}>
+                                    <tr key={o.orderId} onClick={() => onSelect(o.symbol)} className="cursor-pointer hover:bg-ink-50 dark:hover:bg-ink-800/50">
+                                        <td className={`${td} text-ink-500`}>
                                             {new Date(o.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}
                                         </td>
                                         <td className={td}>
-                                            <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${o.type === 'BUY'
-                                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-                                                : 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400'}`}>{o.type}</span>
+                                            <span className={`text-xs font-semibold px-2 py-0.5 rounded ${o.type === 'BUY'
+                                                ? 'bg-gain-50 text-gain-700 dark:bg-gain-500/10 dark:text-gain-400'
+                                                : 'bg-loss-50 text-loss-700 dark:bg-loss-500/10 dark:text-loss-400'}`}>{o.type}</span>
                                         </td>
-                                        <td className={`${td} font-medium text-zinc-900 dark:text-zinc-100`}>{ticker(o.symbol)}</td>
+                                        <td className={`${td} font-medium text-ink-900 dark:text-ink-100`}>{ticker(o.symbol)}</td>
                                         <td className={td}>{o.quantity}</td>
                                         <td className={td}>{price(o.price)}</td>
                                         <td className={td}>{rupees(o.totalAmount)}</td>
-                                        <td className={`${td} text-zinc-500`}>{rupees(o.fees)}</td>
+                                        <td className={`${td} text-ink-500`}>{rupees(o.fees)}</td>
                                         <td className={`${td} ${trendClass(o.realizedPnL)}`}>{o.realizedPnL == null ? '—' : signedRupees(o.realizedPnL)}</td>
-                                        <td className={`${td} text-emerald-700 dark:text-emerald-400 text-xs`}>Executed</td>
+                                        <td className={`${td} text-gain-700 dark:text-gain-400 text-xs`}>Executed</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -131,5 +131,5 @@ export default function BlotterPanel({ positions, orders, onSelect, extraTab }: 
 }
 
 function Empty({ text }: { text: string }) {
-    return <p className="px-4 py-10 text-center text-sm text-zinc-500">{text}</p>
+    return <p className="px-4 py-12 text-center text-sm text-ink-500">{text}</p>
 }

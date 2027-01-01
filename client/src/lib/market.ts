@@ -84,7 +84,7 @@ export const volume = (n: number | null | undefined) => {
     return String(n)
 }
 export const trendClass = (n: number | null | undefined) =>
-    n == null || n === 0 ? 'text-zinc-500' : n > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+    n == null || n === 0 ? 'text-ink-500' : n > 0 ? 'text-gain-600 dark:text-gain-400' : 'text-loss-600 dark:text-loss-400'
 
 // ---------- data hooks ----------
 

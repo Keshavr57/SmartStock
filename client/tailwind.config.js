@@ -1,68 +1,49 @@
 /** @type {import('tailwindcss').Config} */
+// SmartStock design tokens. Three colours: ink (petrol), haldi (accent) and paper (surface).
+// gain / loss / warn are reserved for meaning, never decoration. Values live in src/index.css.
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
 module.exports = {
   darkMode: ["class"],
-  content: [
-    './pages/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-    './app/**/*.{ts,tsx}',
-    './src/**/*.{ts,tsx}',
-  ],
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
-    container: {
-      center: true,
-      padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
-    },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['"IBM Plex Sans Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Anek Latin Variable"', '"IBM Plex Sans Variable"', 'sans-serif'],
+      },
+      fontSize: {
+        // The display role. Body (16-18) and label (12-14) use Tailwind's own steps.
+        headline: ['clamp(3rem, 7.4vw, 7rem)', { lineHeight: '0.92', letterSpacing: '-0.035em' }],
+        title: ['clamp(2rem, 4vw, 3.5rem)', { lineHeight: '1', letterSpacing: '-0.025em' }],
       },
       colors: {
-        brand: {
-          50: '#f5f0ff', 100: '#ece2ff', 200: '#d9c5ff', 300: '#bc98ff', 400: '#9a5cff',
-          500: '#7c2df5', 600: '#630ed4', 700: '#540bb3', 800: '#450c90', 900: '#3a0e73',
+        ink: {
+          50: '#F2F6F5', 100: '#E6EDEC', 200: '#D2DDDC', 300: '#B0C1C1',
+          400: token('ink-400'), 500: token('ink-500'),
+          600: '#3A545B', 700: '#2A505A', 800: '#1B3E48', 900: '#0D2C35', 950: '#08212A',
         },
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
+        haldi: { DEFAULT: token('haldi'), deep: token('haldi-deep'), soft: token('haldi-soft') },
+        mark: token('mark'),
+        link: token('link'),
+        gain: { 50: '#E7F5EE', 100: '#CDEBDC', 200: '#A3D9C1', 300: '#73D9AE', 400: '#46CF97', 500: '#149E6B', 600: '#0A7850', 700: '#075F40', 800: '#064A33', 900: '#053A28' },
+        loss: { 50: '#FDEDEB', 100: '#FAD7D3', 200: '#F4B5AE', 300: '#FFAFA7', 400: '#FF9086', 500: '#DD4A3F', 600: '#BE3429', 700: '#98271F', 800: '#771E18', 900: '#5B1712' },
+        warn: { 50: '#FFF6DB', 100: '#FCEBB8', 200: '#F3DB97', 300: '#F4CB68', 400: '#EDB437', 500: '#C98A0E', 600: '#8A5E08', 700: '#724D06', 800: '#5A3D05', 900: '#463004' },
+        border: token('border'),
+        input: token('border'),
+        ring: token('mark'),
+        background: token('surface'),
+        foreground: token('foreground'),
+        card: { DEFAULT: token('surface'), foreground: token('foreground') },
+        popover: { DEFAULT: token('surface'), foreground: token('foreground') },
+        primary: { DEFAULT: token('link'), foreground: token('surface') },
+        secondary: { DEFAULT: token('sunken'), foreground: token('foreground') },
+        muted: { DEFAULT: token('sunken'), foreground: token('ink-500') },
+        accent: { DEFAULT: token('sunken'), foreground: token('foreground') },
+        destructive: { DEFAULT: '#BE3429', foreground: '#FFFFFF' },
       },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-      },
+      borderRadius: { sm: '2px', DEFAULT: '3px', md: '4px', lg: '6px', xl: '8px', '2xl': '12px' },
+      transitionDuration: { DEFAULT: '180ms' },
     },
   },
   plugins: [require("tailwindcss-animate")],

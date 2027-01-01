@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { TrendingUp, Check } from 'lucide-react'
+import { Wordmark } from '@/components/Brand'
+import Certificate from '@/components/landing/Certificate'
+import { drawOpening } from '@/components/landing/certificate'
 import { authService } from '@/lib/auth'
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
@@ -60,45 +62,25 @@ export function GoogleButton({ text, onSuccess, onError }: { text: 'signin_with'
     return <div ref={ref} className="w-full flex justify-center min-h-[44px]" />
 }
 
-const POINTS = [
-    '₹1,00,000 of virtual cash to practise with',
-    'Real NSE prices, candlestick charts and fundamentals',
-    'News tagged by sentiment, with measured past impact',
-    'IPO tracker from NSE and an AI advisor in Hinglish'
-]
-
-export function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer: ReactNode }) {
+export function AuthLayout({ title, subtitle, holder = '', children, footer }: { title: string; subtitle: string; holder?: string; children: ReactNode; footer: ReactNode }) {
+    const draw = useCallback((c: HTMLCanvasElement) => drawOpening(c, holder), [holder])
     return (
-        <div className="min-h-screen grid lg:grid-cols-2 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-            <aside className="hidden lg:flex flex-col justify-between p-10 bg-zinc-950 text-white relative overflow-hidden">
-                <Link to="/" className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center"><TrendingUp className="w-4 h-4" strokeWidth={2.5} /></span>
-                    <span className="font-semibold">SmartStock</span>
-                </Link>
-                <div className="max-w-md">
-                    <h2 className="text-3xl font-semibold tracking-tight leading-tight">Practise investing in Indian stocks without risking real money.</h2>
-                    <ul className="mt-8 space-y-3">
-                        {POINTS.map(p => (
-                            <li key={p} className="flex items-start gap-3 text-sm text-zinc-300">
-                                <span className="mt-0.5 w-5 h-5 rounded-full bg-brand-600/30 text-brand-300 flex items-center justify-center shrink-0"><Check className="w-3 h-3" /></span>
-                                {p}
-                            </li>
-                        ))}
-                    </ul>
+        <div className="min-h-screen grid lg:grid-cols-[1.15fr_1fr] bg-white dark:bg-ink-950">
+            <aside className="hidden lg:flex flex-col justify-between p-12 bg-[#0B3540] text-white">
+                <Link to="/" aria-label="SmartStock home"><Wordmark /></Link>
+                <div className="w-full max-w-2xl mx-auto -rotate-2 shadow-[0_32px_64px_-24px_rgba(0,0,0,.6)]">
+                    <Certificate draw={draw} label="Account opened with ₹1,00,000 of virtual cash" />
                 </div>
-                <p className="text-xs text-zinc-500">Educational platform. Paper trading only, no real money involved.</p>
+                <p className="text-sm text-ink-200">Paper trading only. No real money is involved.</p>
             </aside>
 
             <main className="flex items-center justify-center p-6">
                 <div className="w-full max-w-sm">
-                    <Link to="/" className="lg:hidden flex items-center gap-2.5 mb-10">
-                        <span className="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center"><TrendingUp className="w-4 h-4" strokeWidth={2.5} /></span>
-                        <span className="font-semibold">SmartStock</span>
-                    </Link>
-                    <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-                    <p className="mt-1.5 text-sm text-zinc-500">{subtitle}</p>
+                    <Link to="/" aria-label="SmartStock home" className="lg:hidden inline-block mb-12"><Wordmark /></Link>
+                    <h1 className="text-5xl leading-none font-semibold tracking-tight">{title}</h1>
+                    <p className="mt-4 text-ink-500">{subtitle}</p>
                     <div className="mt-8">{children}</div>
-                    <p className="mt-8 text-sm text-center text-zinc-500">{footer}</p>
+                    <p className="mt-8 text-sm text-ink-500">{footer}</p>
                 </div>
             </main>
         </div>
@@ -108,10 +90,10 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
 export function Field({ label, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
     return (
         <label className="block">
-            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{label}</span>
+            <span className="text-sm font-medium text-ink-700 dark:text-ink-300">{label}</span>
             <input
                 {...props}
-                className="mt-1.5 w-full h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm placeholder:text-zinc-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+                className="mt-2 w-full h-12 px-4 rounded-lg border border-ink-300 dark:border-ink-700 bg-white dark:bg-ink-900 text-base placeholder:text-ink-400 focus:outline-none focus:border-mark focus:ring-2 focus:ring-mark/20"
             />
         </label>
     )
@@ -119,8 +101,8 @@ export function Field({ label, ...props }: React.InputHTMLAttributes<HTMLInputEl
 
 export function Divider() {
     return (
-        <div className="flex items-center gap-3 my-6 text-xs text-zinc-400">
-            <span className="flex-1 h-px bg-zinc-200 dark:bg-zinc-800" /> or <span className="flex-1 h-px bg-zinc-200 dark:bg-zinc-800" />
+        <div className="flex items-center gap-4 my-6 text-xs text-ink-400">
+            <span className="flex-1 h-px bg-ink-200 dark:bg-ink-800" /> or <span className="flex-1 h-px bg-ink-200 dark:bg-ink-800" />
         </div>
     )
 }

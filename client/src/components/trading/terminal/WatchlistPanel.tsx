@@ -86,8 +86,8 @@ export default function WatchlistPanel({ selected, onSelect, live }: WatchlistPa
 
     return (
         <div className="flex flex-col h-full">
-            <div className="relative p-3 border-b border-zinc-200 dark:border-zinc-800">
-                <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+            <div className="relative p-4 border-b border-ink-200 dark:border-ink-800">
+                <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
                 <input
                     ref={inputRef}
                     value={query}
@@ -102,22 +102,22 @@ export default function WatchlistPanel({ selected, onSelect, live }: WatchlistPa
                         if (e.key === 'Escape') { setQuery(''); inputRef.current?.blur() }
                     }}
                     placeholder="Search & add  ( / )"
-                    className="w-full pl-8 pr-3 py-2 text-sm rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#630ed4]/30"
+                    className="w-full pl-8 pr-4 py-2 text-sm rounded-lg bg-ink-100 dark:bg-ink-800 text-ink-900 dark:text-ink-100 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-mark/30"
                 />
                 {hits.length > 0 && (
-                    <ul className="absolute left-3 right-3 top-full mt-1 z-30 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-lg overflow-hidden">
+                    <ul className="absolute left-3 right-3 top-full mt-1 z-30 bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-700 rounded-lg shadow-lg overflow-hidden">
                         {hits.map((h, i) => (
                             <li key={h.symbol}>
                                 <button
                                     onMouseEnter={() => setActiveHit(i)}
                                     onClick={() => choose(h)}
-                                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left ${i === activeHit ? 'bg-zinc-100 dark:bg-zinc-800' : ''}`}
+                                    className={`w-full flex items-center justify-between gap-2 px-4 py-2 text-left ${i === activeHit ? 'bg-ink-100 dark:bg-ink-800' : ''}`}
                                 >
                                     <span className="min-w-0">
-                                        <span className="block text-sm font-medium text-zinc-900 dark:text-zinc-100">{ticker(h.symbol)}</span>
-                                        <span className="block text-xs text-zinc-500 truncate">{h.name}</span>
+                                        <span className="block text-sm font-medium text-ink-900 dark:text-ink-100">{ticker(h.symbol)}</span>
+                                        <span className="block text-xs text-ink-500 truncate">{h.name}</span>
                                     </span>
-                                    {symbols?.includes(h.symbol) ? <span className="text-[11px] text-zinc-400">Added</span> : <Plus className="w-4 h-4 text-zinc-400 shrink-0" />}
+                                    {symbols?.includes(h.symbol) ? <span className="text-xs text-ink-400">Added</span> : <Plus className="w-4 h-4 text-ink-400 shrink-0" />}
                                 </button>
                             </li>
                         ))}
@@ -125,7 +125,7 @@ export default function WatchlistPanel({ selected, onSelect, live }: WatchlistPa
                 )}
             </div>
 
-            <div className="px-3 py-2 flex justify-between text-[11px] text-zinc-400">
+            <div className="px-4 py-2 flex justify-between text-xs text-ink-400">
                 <span>Watchlist · {symbols?.length ?? 0}</span>
                 <span>LTP / Change</span>
             </div>
@@ -138,23 +138,23 @@ export default function WatchlistPanel({ selected, onSelect, live }: WatchlistPa
                         <li key={s} className="group relative">
                             <button
                                 onClick={() => onSelect(s)}
-                                className={`w-full flex items-center justify-between px-3 py-2.5 text-left border-l-2 transition-colors ${isSelected
-                                    ? 'border-[#630ed4] bg-violet-50/70 dark:bg-violet-500/10'
-                                    : 'border-transparent hover:bg-zinc-50 dark:hover:bg-zinc-800/60'}`}
+                                className={`w-full flex items-center justify-between px-4 py-2 text-left border-l-2 transition-colors ${isSelected
+                                    ? 'border-mark bg-haldi-soft'
+                                    : 'border-transparent hover:bg-ink-50 dark:hover:bg-ink-800/60'}`}
                             >
                                 <span className="min-w-0">
-                                    <span className={`block text-sm font-medium truncate ${isSelected ? 'text-[#630ed4] dark:text-violet-300' : 'text-zinc-900 dark:text-zinc-100'}`}>{ticker(s)}</span>
-                                    <span className="block text-[11px] text-zinc-400 truncate max-w-[120px]">{q?.name ?? ''}</span>
+                                    <span className={`block text-sm font-medium truncate ${isSelected ? 'text-link' : 'text-ink-900 dark:text-ink-100'}`}>{ticker(s)}</span>
+                                    <span className="block text-xs text-ink-400 truncate max-w-[120px]">{q?.name ?? ''}</span>
                                 </span>
                                 <span className="text-right tabular-nums">
-                                    <span className="block text-sm text-zinc-900 dark:text-zinc-100">{price(q?.price)}</span>
-                                    <span className={`block text-[11px] ${trendClass(q?.changePercent)}`}>{signedPct(q?.changePercent)}</span>
+                                    <span className="block text-sm text-ink-900 dark:text-ink-100">{price(q?.price)}</span>
+                                    <span className={`block text-xs ${trendClass(q?.changePercent)}`}>{signedPct(q?.changePercent)}</span>
                                 </span>
                             </button>
                             <button
                                 onClick={() => persist(symbols!.filter(x => x !== s), { remove: s })}
                                 title="Remove from watchlist"
-                                className="absolute right-1 top-1 p-1 rounded opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-rose-600 hover:bg-white dark:hover:bg-zinc-900"
+                                className="absolute right-1 top-1 p-1 rounded opacity-0 group-hover:opacity-100 text-ink-400 hover:text-loss-600 hover:bg-white dark:hover:bg-ink-900"
                             >
                                 <X className="w-3 h-3" />
                             </button>

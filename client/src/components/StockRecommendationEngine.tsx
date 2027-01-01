@@ -510,31 +510,31 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
 
   const getRecommendationColor = (rec: string) => {
     switch (rec) {
-      case 'STRONG_BUY': return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-400';
-      case 'BUY': return 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300';
-      case 'HOLD': return 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400';
-      case 'WEAK_HOLD': return 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400';
-      case 'AVOID': return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-400';
+      case 'STRONG_BUY': return 'bg-gain-100 text-gain-800 border-gain-200 dark:bg-gain-900/20 dark:text-gain-400';
+      case 'BUY': return 'bg-gain-100 text-gain-700 border-gain-200 dark:bg-gain-900/20 dark:text-gain-300';
+      case 'HOLD': return 'bg-haldi-soft text-link border-border';
+      case 'WEAK_HOLD': return 'bg-warn-100 text-warn-800 border-warn-200 dark:bg-warn-900/20 dark:text-warn-400';
+      case 'AVOID': return 'bg-loss-100 text-loss-800 border-loss-200 dark:bg-loss-900/20 dark:text-loss-400';
       default: return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400';
     }
   };
 
   const getRiskColor = (risk: string) => {
     switch (risk) {
-      case 'LOW': return 'text-green-600 dark:text-green-400';
-      case 'MEDIUM': return 'text-yellow-600 dark:text-yellow-400';
-      case 'HIGH': return 'text-orange-600 dark:text-orange-400';
-      case 'VERY_HIGH': return 'text-red-600 dark:text-red-400';
+      case 'LOW': return 'text-gain-600 dark:text-gain-400';
+      case 'MEDIUM': return 'text-warn-600 dark:text-warn-400';
+      case 'HIGH': return 'text-warn-600 dark:text-warn-400';
+      case 'VERY_HIGH': return 'text-loss-600 dark:text-loss-400';
       default: return 'text-gray-600 dark:text-gray-400';
     }
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-green-600 dark:text-green-400';
-    if (score >= 65) return 'text-blue-600 dark:text-blue-400';
-    if (score >= 50) return 'text-yellow-600 dark:text-yellow-400';
-    if (score >= 35) return 'text-orange-600 dark:text-orange-400';
-    return 'text-red-600 dark:text-red-400';
+    if (score >= 80) return 'text-gain-600 dark:text-gain-400';
+    if (score >= 65) return 'text-link';
+    if (score >= 50) return 'text-warn-600 dark:text-warn-400';
+    if (score >= 35) return 'text-warn-600 dark:text-warn-400';
+    return 'text-loss-600 dark:text-loss-400';
   };
 
   if (!data || data.length === 0) {
@@ -581,9 +581,9 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
+                  <div className="flex items-center gap-4 mb-2">
                     <CardTitle className="text-xl">{stock.symbol}</CardTitle>
-                    <Badge className={cn("px-3 py-1", getRecommendationColor(analysis.recommendation))}>
+                    <Badge className={cn("px-4 py-1", getRecommendationColor(analysis.recommendation))}>
                       {analysis.recommendation.replace('_', ' ')}
                     </Badge>
                   </div>
@@ -594,7 +594,7 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
                       {stock.oneDayChangePercent && (
                         <span className={cn(
                           "ml-2 text-sm",
-                          stock.oneDayChangePercent >= 0 ? "text-green-600" : "text-red-600"
+                          stock.oneDayChangePercent >= 0 ? "text-gain-600 dark:text-gain-400" : "text-loss-600 dark:text-loss-400"
                         )}>
                           ({stock.oneDayChangePercent >= 0 ? '+' : ''}{stock.oneDayChangePercent.toFixed(2)}%)
                         </span>
@@ -605,7 +605,7 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
                 <div className="text-right">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-sm text-muted-foreground">Overall Score:</span>
-                    <span className={cn("text-2xl font-bold", getScoreColor(analysis.overallScore))}>
+                    <span className={cn("text-2xl font-medium", getScoreColor(analysis.overallScore))}>
                       {analysis.overallScore}
                     </span>
                     <span className="text-sm text-muted-foreground">/100</span>
@@ -654,14 +654,14 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {analysis.keyStrengths.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-green-600">
+                    <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-gain-600 dark:text-gain-400">
                       <CheckCircle className="h-4 w-4" />
                       Key Strengths
                     </h4>
                     <ul className="space-y-1">
                       {analysis.keyStrengths.slice(0, 2).map((strength, index) => (
                         <li key={index} className="text-sm flex items-start gap-2">
-                          <div className="w-1.5 h-1.5 rounded-full bg-green-500 mt-2 flex-shrink-0" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-gain-500 mt-2 flex-shrink-0" />
                           {strength}
                         </li>
                       ))}
@@ -671,14 +671,14 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
                 
                 {analysis.keyWeaknesses.length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-red-600">
+                    <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-loss-600 dark:text-loss-400">
                       <TrendingDown className="h-4 w-4" />
                       Key Concerns
                     </h4>
                     <ul className="space-y-1">
                       {analysis.keyWeaknesses.slice(0, 2).map((weakness, index) => (
                         <li key={index} className="text-sm flex items-start gap-2">
-                          <div className="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 flex-shrink-0" />
+                          <div className="w-1.5 h-1.5 rounded-full bg-loss-500 mt-2 flex-shrink-0" />
                           {weakness}
                         </li>
                       ))}
@@ -712,7 +712,7 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
                 <ul className="space-y-1">
                   {analysis.actionableInsights.map((insight, index) => (
                     <li key={index} className="text-sm flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 flex-shrink-0" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-mark mt-2 flex-shrink-0" />
                       {insight}
                     </li>
                   ))}
@@ -761,7 +761,7 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
                             </Badge>
                           </div>
                           <div className="text-right">
-                            <span className={cn("text-lg font-bold", getScoreColor(factor.score))}>
+                            <span className={cn("text-lg font-medium", getScoreColor(factor.score))}>
                               {factor.score}
                             </span>
                             <span className="text-sm text-muted-foreground">/100</span>
@@ -772,7 +772,7 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
                         
                         <div className="space-y-2">
                           <p className="text-sm">{factor.explanation}</p>
-                          <div className="bg-muted/50 p-3 rounded-lg">
+                          <div className="bg-muted/50 p-4 rounded-lg">
                             <p className="text-xs text-muted-foreground">
                               <strong>Learn:</strong> {factor.educationalNote}
                             </p>
@@ -816,12 +816,12 @@ export default function StockRecommendationEngine({ data }: StockRecommendationE
               )}
 
               {/* Educational Disclaimer */}
-              <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 p-4 rounded-lg">
-                <div className="flex items-start gap-3">
-                  <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
+              <div className="bg-haldi-soft border border-border p-4 rounded-lg">
+                <div className="flex items-start gap-4">
+                  <BookOpen className="h-5 w-5 text-link mt-0.5 flex-shrink-0" />
                   <div>
-                    <h5 className="font-semibold text-blue-800 dark:text-blue-200 mb-1">Educational Purpose Only</h5>
-                    <p className="text-sm text-blue-700 dark:text-blue-300">
+                    <h5 className="font-semibold text-foreground mb-1">Educational Purpose Only</h5>
+                    <p className="text-sm text-foreground">
                       This analysis uses {analysis.factors.length} weighted factors to demonstrate professional stock evaluation methods. 
                       Scores are calculated using fundamental analysis principles. Always conduct your own research and consult 
                       financial advisors before making investment decisions.

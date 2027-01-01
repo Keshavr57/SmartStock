@@ -1,224 +1,235 @@
-import { useEffect, useState } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import {
-    TrendingUp, CandlestickChart, LineChart, Newspaper, Rocket, Sparkles, Wallet, ArrowRight, Moon, Sun, ChevronDown
-} from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { api } from '@/lib/api'
-import { fetchMarketStatus, fetchQuotes, price, signedPct, ticker, trendClass, usePolling } from '@/lib/market'
+import { fetchMarketStatus, fetchQuotes, price, signedPct, usePolling } from '@/lib/market'
 import type { MarketStatus, Quote } from '@/lib/market'
-import { useTheme } from '@/lib/theme'
-import { Sparkline } from '@/components/ds'
+import { useReducedMotion } from '@/lib/media'
+import { cn } from '@/lib/utils'
+import { Wordmark } from '@/components/Brand'
+import Certificate from '@/components/landing/Certificate'
+import { drawShare } from '@/components/landing/certificate'
+import { NEWS_MODEL, PAPERS, SNAPSHOT_DATE } from '@/components/landing/snapshot'
 
-const PREVIEW_STOCKS = ['RELIANCE.NS', 'TCS.NS', 'HDFCBANK.NS', 'INFY.NS', 'ICICIBANK.NS']
+const HeroScene = lazy(() => import('@/components/landing/HeroScene'))
+const TradingDay = lazy(() => import('@/components/landing/TradingDay'))
 
-const FEATURES = [
-    { icon: Wallet, title: 'Paper trading with ₹1,00,000', body: 'Buy and sell any NSE stock at real prices with virtual cash. Track fills, charges, realised and day P&L like a real broker account.' },
-    { icon: CandlestickChart, title: 'A real trading screen', body: 'Candlestick charts with volume, a live watchlist and an order ticket that shows charges before you place the trade.' },
-    { icon: LineChart, title: 'Research any of 2,600+ stocks', body: 'Valuation, profitability, ownership, analyst targets and returns for every NSE-listed company, side by side in Compare.' },
-    { icon: Newspaper, title: 'News with measured impact', body: 'Headlines tagged for sentiment and event type, with how similar news has actually moved prices in the past.' },
-    { icon: Rocket, title: 'IPO tracker from NSE', body: 'Open, upcoming and recently listed IPOs with lot size, subscription by investor category and listing-day returns.' },
-    { icon: Sparkles, title: 'AI advisor in Hinglish', body: 'Ask about a stock, an IPO or a concept and get a plain-language answer. Educational, never a tip.' }
-]
-
-const STEPS = [
-    { title: 'Create a free account', body: 'Sign up with email or Google. You start with ₹1,00,000 of virtual cash.' },
-    { title: 'Research and place trades', body: 'Look up a company, read the news, then buy or sell at the live NSE price.' },
-    { title: 'Learn from the results', body: 'Watch your P&L, review your orders and work through the lessons as you go.' }
+const TOOLS = [
+    { name: 'Trade', body: 'Candlestick charts with volume, a watchlist that refreshes on its own, and B, S and Enter shortcuts like a broker terminal.' },
+    { name: 'Stock pages', body: 'Returns from one month to five years, key ratios, analyst targets, shareholding and recent news for 2,600 companies.' },
+    { name: 'IPOs', body: 'Open, upcoming and recent issues from NSE, with price band, lot size and how many times each investor group subscribed.' },
+    { name: 'Portfolio', body: 'Holdings by stock or sector, every order you placed, and profit on trades you have closed. Reset to ₹1,00,000 whenever you like.' },
+    { name: 'Learn', body: '19 lessons, from what a share is to options, futures and tax, written for Indian markets.' },
+    { name: 'FinSage memory', body: 'Tell it your goals once and it remembers. You can read and delete everything it has saved about you.' }
 ]
 
 const FAQ = [
-    { q: 'Is any real money involved?', a: 'No. SmartStock is a paper-trading platform. All cash and trades are virtual; nothing is ever sent to an exchange or a broker.' },
-    { q: 'Where does the market data come from?', a: 'Prices, charts and fundamentals come from NSE via Yahoo Finance; IPO data comes from NSE\'s public APIs; news comes from Indian business publications. Quotes may be slightly delayed.' },
-    { q: 'Can I trade when the market is closed?', a: 'Yes. Outside NSE hours (9:15 AM – 3:30 PM IST, weekdays) orders fill at the last traded price, so you can practise any time.' },
-    { q: 'Is the AI advisor giving investment advice?', a: 'No. Its answers are educational. Always do your own research and consult a SEBI-registered adviser before investing real money.' }
+    { q: 'Is any real money involved?', a: 'No. All cash and trades are virtual. Nothing is ever sent to an exchange or a broker.' },
+    { q: 'Where do the prices come from?', a: 'Prices, charts and company figures come from NSE through Yahoo Finance. IPO data comes from NSE, and news from Indian business publications. Quotes can be slightly delayed.' },
+    { q: 'Can I trade when the market is closed?', a: 'Yes. Outside NSE hours (9:15 AM to 3:30 PM IST, Monday to Friday) orders fill at the last traded price, so you can practise at any time.' },
+    { q: 'Will the AI tell me what to buy?', a: 'It explains and compares, and it can draft an order for you to review. Its answers are educational, not investment advice. Speak to a SEBI-registered adviser before investing real money.' }
 ]
 
-interface Accuracy { accuracy: number | null; baseline: number | null; evaluated: number }
+const cta = 'btn-main inline-flex items-center justify-center h-14 px-8 rounded-lg text-lg'
 
-export default function Landing({ onLogin: _onLogin }: { onLogin: () => void }) {
-    const { isDark, toggle } = useTheme()
+const drawFront = (c: HTMLCanvasElement) => drawShare(c, PAPERS[0], 'petrol', SNAPSHOT_DATE)
+const Still = () => (
+    <div className="absolute inset-0 flex items-center justify-center lg:justify-end lg:pr-16">
+        <div className="w-[min(88%,40rem)] lg:w-[44%] -rotate-3"><Certificate draw={drawFront} label={`Paper share certificate for ${PAPERS[0].name}`} /></div>
+    </div>
+)
+
+/** If WebGL or the 3D bundle fails, the page keeps a printed certificate instead. */
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+    state = { failed: false }
+    static getDerivedStateFromError() { return { failed: true } }
+    render() { return this.state.failed ? <Still /> : this.props.children }
+}
+
+const hasWebGL = () => {
+    try { return Boolean(document.createElement('canvas').getContext('webgl2')) } catch { return false }
+}
+
+/** Live quotes when the server answers; otherwise the saved close, labelled with its date. */
+function Tape() {
     const { data: market } = usePolling<MarketStatus>(fetchMarketStatus, 120000)
-    const { data: quotes } = usePolling<Quote[]>(() => fetchQuotes(['^NSEI', ...PREVIEW_STOCKS]), 60000)
-    const [nifty, setNifty] = useState<number[]>([])
-    const [model, setModel] = useState<{ sampleSize: number; sameSession: Accuracy } | null>(null)
+    const { data: quotes } = usePolling<Quote[]>(() => fetchQuotes(PAPERS.map(p => `${p.symbol}.NS`)), 60000)
+    const live = Boolean(quotes?.some(q => q.price != null))
+    return (
+        <div className="relative bg-[#08212A] text-ink-50">
+            <div className="mx-auto max-w-[1280px] px-4 sm:px-8 h-16 flex items-center gap-8 text-sm">
+                <p className="shrink-0 font-medium">
+                    {!live ? `NSE close, ${SNAPSHOT_DATE}` : market?.isOpen ? 'NSE, live' : 'NSE, last close'}
+                </p>
+                <ul className="flex gap-8 overflow-x-auto [scrollbar-width:none] tabular-nums">
+                    {PAPERS.map(p => {
+                        const q = quotes?.find(x => x.symbol === `${p.symbol}.NS`)
+                        const change = q?.price != null ? q.changePercent : (p.price / p.previousClose - 1) * 100
+                        return (
+                            <li key={p.symbol} className="flex gap-2 whitespace-nowrap">
+                                <span className="text-ink-300">{p.symbol}</span>
+                                <span>{price(q?.price ?? p.price)}</span>
+                                <span className={(change ?? 0) >= 0 ? 'text-gain-400' : 'text-loss-400'}>{signedPct(change)}</span>
+                            </li>
+                        )
+                    })}
+                </ul>
+            </div>
+        </div>
+    )
+}
 
+interface Score { accuracy: number | null; baseline: number | null }
+interface Model { sampleSize: number; sameSession: Score; nextSession: Score }
+
+function Proof() {
+    const [model, setModel] = useState<Model>(NEWS_MODEL)
+    const [live, setLive] = useState(false)
     useEffect(() => {
-        api.get('/trading/chart/%5ENSEI', { params: { timeframe: '1D' } })
-            .then(res => setNifty((res.data?.data?.candles ?? []).map((c: { close: number }) => c.close)))
-            .catch(() => {})
-        api.get('/news/analytics')
-            .then(res => {
-                const d = res.data?.data
-                if (d?.model?.sameSession) setModel({ sampleSize: d.sampleSize, sameSession: d.model.sameSession })
-            })
-            .catch(() => {})
+        api.get('/news/analytics').then(res => {
+            const d = res.data?.data
+            if (d?.model?.sameSession?.accuracy == null || d.model.nextSession?.accuracy == null) return
+            setModel({ sampleSize: d.sampleSize, sameSession: d.model.sameSession, nextSession: d.model.nextSession })
+            setLive(true)
+        }).catch(() => { /* keep the dated snapshot */ })
     }, [])
+    const rows = [
+        { label: 'Same day', ...model.sameSession },
+        { label: 'Next day', ...model.nextSession }
+    ]
+    const nextIsNoise = (model.nextSession.accuracy ?? 0) <= (model.nextSession.baseline ?? 0) + 2
+    return (
+        <section className="mx-auto max-w-[1280px] px-4 sm:px-8 py-24 md:py-32 grid lg:grid-cols-2 gap-16">
+            <div>
+                <h2 className="text-title font-semibold max-w-lg">We mark our own homework</h2>
+                <p className="mt-6 text-lg leading-7 max-w-lg text-ink-600 dark:text-ink-300">
+                    We saved {model.sampleSize.toLocaleString('en-IN')} headlines and checked what each stock really did afterwards. Our tags do better than a
+                    plain guess on the same day. {nextIsNoise
+                        ? 'For the next day they are no better than a guess, so we never present them as a prediction.'
+                        : 'The next day is much harder, so we never present them as a prediction.'}
+                </p>
+                <p className="mt-6 text-sm text-ink-500">{live ? 'Live figures from the SmartStock backtest.' : `Figures as of ${SNAPSHOT_DATE}.`}</p>
+            </div>
+            <dl className="space-y-12">
+                {rows.map(r => (
+                    <div key={r.label}>
+                        <dt className="flex items-baseline justify-between gap-4">
+                            <span className="text-lg">{r.label}</span>
+                            <span className="font-display font-bold text-6xl leading-none tracking-tight">{r.accuracy}%</span>
+                        </dt>
+                        <dd className="mt-4">
+                            <div className="relative h-6 bg-ink-200 dark:bg-ink-800">
+                                <div className="absolute inset-y-0 left-0 bg-[#0E606E] dark:bg-haldi" style={{ width: `${r.accuracy}%` }} />
+                                <div className="absolute -inset-y-2 w-1 -ml-0.5 bg-haldi dark:bg-white ring-2 ring-ink-50 dark:ring-ink-950" style={{ left: `${r.baseline}%` }} />
+                            </div>
+                            <p className="mt-4 text-sm text-ink-500">Direction called right. The marker at {r.baseline}% is what a plain guess would score.</p>
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    )
+}
 
-    const index = quotes?.find(q => q.symbol === '^NSEI')
+export default function Landing() {
+    const still = useReducedMotion()
+    const [webgl] = useState(hasWebGL)
+    const [scrolled, setScrolled] = useState(false)
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 24)
+        onScroll()
+        window.addEventListener('scroll', onScroll, { passive: true })
+        return () => window.removeEventListener('scroll', onScroll)
+    }, [])
+    const jump = useCallback((e: MouseEvent<HTMLAnchorElement>) => {
+        const target = document.querySelector(e.currentTarget.getAttribute('href')!)
+        if (!target) return
+        e.preventDefault()
+        target.scrollIntoView({ behavior: still ? 'auto' : 'smooth' })
+    }, [still])
+
+    const navLink = 'underline-offset-8 decoration-2 decoration-haldi hover:underline'
 
     return (
-        <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-            <header className="sticky top-0 z-30 bg-white/90 dark:bg-zinc-950/90 backdrop-blur border-b border-zinc-200/70 dark:border-zinc-800">
-                <div className="mx-auto max-w-6xl px-5 h-14 flex items-center gap-6">
-                    <Link to="/" className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center"><TrendingUp className="w-4 h-4" strokeWidth={2.5} /></span>
-                        <span className="font-semibold">SmartStock</span>
-                    </Link>
-                    <nav className="hidden md:flex items-center gap-6 text-sm text-zinc-600 dark:text-zinc-400">
-                        <a href="#features" className="hover:text-zinc-900 dark:hover:text-zinc-100">Features</a>
-                        <a href="#how" className="hover:text-zinc-900 dark:hover:text-zinc-100">How it works</a>
-                        <a href="#faq" className="hover:text-zinc-900 dark:hover:text-zinc-100">FAQ</a>
+        <div className="min-h-screen">
+            <header className={cn('fixed top-0 inset-x-0 z-50 transition-colors duration-300', scrolled ? 'bg-white text-[#08212A] shadow-[0_1px_0_0_#D2DDDC]' : 'text-[#08212A]')}>
+                <div className="mx-auto max-w-[1280px] px-4 sm:px-8 h-16 flex items-center gap-8">
+                    <Link to="/" aria-label="SmartStock home"><Wordmark /></Link>
+                    <nav className="hidden lg:flex items-center gap-8 ml-8">
+                        <a href="#day" onClick={jump} className={navLink}>A trading day</a>
+                        <a href="#tools" onClick={jump} className={navLink}>What you get</a>
+                        <a href="#faq" onClick={jump} className={navLink}>Questions</a>
                     </nav>
-                    <div className="ml-auto flex items-center gap-2">
-                        <button onClick={toggle} className="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800" title="Toggle theme">
-                            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                        </button>
-                        <Link to="/login" className="h-9 px-3 inline-flex items-center rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Log in</Link>
-                        <Link to="/signup" className="h-9 px-4 inline-flex items-center rounded-lg text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white">Sign up free</Link>
+                    <div className="ml-auto flex items-center gap-4 sm:gap-6 whitespace-nowrap">
+                        <Link to="/login" className={navLink}>Log in</Link>
+                        <Link to="/signup" className="btn-main hidden sm:inline-flex items-center h-10 px-4 rounded-lg">Open an account</Link>
                     </div>
                 </div>
             </header>
 
             <main>
-                {/* Hero */}
-                <section className="mx-auto max-w-6xl px-5 pt-16 pb-20 grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
-                    <div>
-                        <p className="inline-flex items-center gap-2 text-xs font-medium text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-500/10 px-2.5 py-1 rounded-full">
-                            <span className={`w-1.5 h-1.5 rounded-full ${market?.isOpen ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
-                            {market ? (market.isOpen ? 'NSE is open now' : market.status) : 'Live NSE data'}
-                        </p>
-                        <h1 className="mt-5 text-4xl md:text-5xl font-semibold tracking-tight leading-[1.1]">
-                            Learn to invest in Indian stocks with real prices and zero risk.
-                        </h1>
-                        <p className="mt-5 text-lg text-zinc-600 dark:text-zinc-400 max-w-xl">
-                            SmartStock gives you ₹1,00,000 of virtual cash, a real trading screen and research tools for every NSE stock,
-                            so you can practise before you put real money in.
-                        </p>
-                        <div className="mt-8 flex flex-wrap items-center gap-3">
-                            <Link to="/signup" className="h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium">
-                                Create free account <ArrowRight className="w-4 h-4" />
-                            </Link>
-                            <Link to="/login" className="h-11 px-5 inline-flex items-center rounded-lg border border-zinc-300 dark:border-zinc-700 font-medium hover:bg-zinc-50 dark:hover:bg-zinc-900">
-                                Log in
-                            </Link>
-                        </div>
-                        <p className="mt-4 text-sm text-zinc-500">No card, no broker account, no real money.</p>
+                <section className="relative bg-[#DCE7E8] text-[#08212A] overflow-hidden lg:h-[calc(100svh-4rem)] lg:min-h-[640px]">
+                    <div className="relative h-[44svh] min-h-[300px] mt-16 lg:mt-0 lg:absolute lg:inset-0 lg:h-auto">
+                        {webgl ? <SceneBoundary><Suspense fallback={null}><HeroScene still={still} /></Suspense></SceneBoundary> : <Still />}
                     </div>
-
-                    {/* Live market preview: real data, not a mock-up */}
-                    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
-                        <div className="p-5 border-b border-zinc-100 dark:border-zinc-800">
-                            <div className="flex items-start justify-between gap-4">
-                                <div>
-                                    <p className="text-xs text-zinc-500">NIFTY 50</p>
-                                    <p className="mt-1 text-2xl font-semibold tabular-nums">{price(index?.price)}</p>
-                                    <p className={`text-sm tabular-nums ${trendClass(index?.changePercent)}`}>{signedPct(index?.changePercent)} today</p>
-                                </div>
-                                <Sparkline values={nifty} width={180} height={64} />
-                            </div>
+                    <div className="relative pointer-events-none mx-auto max-w-[1280px] px-4 sm:px-8 pb-16 lg:pb-16 lg:pt-16 h-full flex flex-col justify-center lg:justify-end">
+                        <h1 className="text-headline wide font-bold max-w-[7.5em]">Trade on paper first</h1>
+                        <p className="mt-8 text-lg sm:text-xl leading-7 sm:leading-8 max-w-[27rem]">
+                            Get ₹1,00,000 in virtual cash, buy real NSE stocks at real prices, and make your first mistakes for free.
+                        </p>
+                        <div className="mt-8 flex flex-wrap items-center gap-6 pointer-events-auto w-fit">
+                            <Link to="/signup" className={cta}>Open a free account</Link>
                         </div>
-                        <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                            {PREVIEW_STOCKS.map(s => {
-                                const q = quotes?.find(x => x.symbol === s)
-                                return (
-                                    <li key={s} className="flex items-center justify-between px-5 py-3">
-                                        <span>
-                                            <span className="block text-sm font-medium">{ticker(s)}</span>
-                                            <span className="block text-xs text-zinc-500 truncate max-w-[220px]">{q?.name ?? ''}</span>
-                                        </span>
-                                        <span className="text-right tabular-nums">
-                                            <span className="block text-sm">{price(q?.price)}</span>
-                                            <span className={`block text-xs ${trendClass(q?.changePercent)}`}>{signedPct(q?.changePercent)}</span>
-                                        </span>
-                                    </li>
-                                )
-                            })}
-                        </ul>
-                        <p className="px-5 py-2.5 text-[11px] text-zinc-400 bg-zinc-50 dark:bg-zinc-950/40">Live from NSE via Yahoo Finance</p>
                     </div>
                 </section>
+                <Tape />
 
-                {/* Features */}
-                <section id="features" className="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40">
-                    <div className="mx-auto max-w-6xl px-5 py-20">
-                        <h2 className="text-2xl md:text-3xl font-semibold tracking-tight max-w-2xl">Everything you need to learn the market, in one place.</h2>
-                        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-zinc-200 dark:bg-zinc-800 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800">
-                            {FEATURES.map(f => (
-                                <div key={f.title} className="bg-white dark:bg-zinc-900 p-6">
-                                    <f.icon className="w-5 h-5 text-brand-600 dark:text-brand-300" />
-                                    <h3 className="mt-4 font-semibold">{f.title}</h3>
-                                    <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{f.body}</p>
+                <Suspense fallback={<div id="day" className="h-screen bg-[#DCE7E8]" />}><TradingDay /></Suspense>
+
+                <Proof />
+
+                <section id="tools" className="bg-white dark:bg-ink-900 scroll-mt-16">
+                    <div className="mx-auto max-w-[1280px] px-4 sm:px-8 py-24 md:py-32">
+                        <h2 className="text-title font-semibold max-w-2xl">What you get with an account</h2>
+                        <dl className="mt-16 border-t-2 border-ink-950 dark:border-ink-50">
+                            {TOOLS.map(t => (
+                                <div key={t.name} className="grid md:grid-cols-[1fr_1.6fr] gap-2 md:gap-16 py-8 border-b border-ink-200 dark:border-ink-800">
+                                    <dt className="font-display font-semibold text-3xl leading-8 tracking-tight">{t.name}</dt>
+                                    <dd className="text-lg leading-7 max-w-2xl text-ink-600 dark:text-ink-300">{t.body}</dd>
                                 </div>
                             ))}
-                        </div>
+                        </dl>
                     </div>
                 </section>
 
-                {/* How it works */}
-                <section id="how" className="mx-auto max-w-6xl px-5 py-20 grid lg:grid-cols-[1fr_1.4fr] gap-12">
+                <section id="faq" className="mx-auto max-w-[1280px] px-4 sm:px-8 py-24 md:py-32 grid lg:grid-cols-[1fr_1.6fr] gap-12 lg:gap-16 scroll-mt-16">
+                    <h2 className="text-title font-semibold">Questions</h2>
                     <div>
-                        <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">How it works</h2>
-                        <p className="mt-3 text-zinc-600 dark:text-zinc-400">Three steps from sign-up to your first trade.</p>
-                    </div>
-                    <ol className="space-y-6">
-                        {STEPS.map((s, i) => (
-                            <li key={s.title} className="flex gap-4">
-                                <span className="w-8 h-8 shrink-0 rounded-full border border-zinc-300 dark:border-zinc-700 flex items-center justify-center text-sm font-medium tabular-nums">{i + 1}</span>
-                                <div>
-                                    <h3 className="font-semibold">{s.title}</h3>
-                                    <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{s.body}</p>
-                                </div>
-                            </li>
-                        ))}
-                    </ol>
-                </section>
-
-                {/* Transparency: real, live numbers from the news model */}
-                {model && model.sameSession.accuracy != null && (
-                    <section className="border-y border-zinc-200 dark:border-zinc-800 bg-zinc-950 text-white">
-                        <div className="mx-auto max-w-6xl px-5 py-16 grid md:grid-cols-[1.2fr_1fr] gap-10 items-center">
-                            <div>
-                                <h2 className="text-2xl font-semibold tracking-tight">We measure our own tools, and show you the numbers.</h2>
-                                <p className="mt-3 text-zinc-400 leading-relaxed">
-                                    Every news headline is stored and its real price reaction measured afterwards. Our sentiment tags match the
-                                    direction of the same-day move {model.sameSession.accuracy}% of the time, against a {model.sameSession.baseline}% baseline,
-                                    and we tell you plainly that they don't predict the next day.
-                                </p>
-                            </div>
-                            <dl className="grid grid-cols-2 gap-6">
-                                <div><dt className="text-xs text-zinc-500">Headlines backtested</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{model.sampleSize.toLocaleString('en-IN')}</dd></div>
-                                <div><dt className="text-xs text-zinc-500">Tag accuracy (same day)</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{model.sameSession.accuracy}%</dd></div>
-                            </dl>
-                        </div>
-                    </section>
-                )}
-
-                {/* FAQ */}
-                <section id="faq" className="mx-auto max-w-3xl px-5 py-20">
-                    <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Questions</h2>
-                    <div className="mt-8 divide-y divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800">
                         {FAQ.map(f => (
-                            <details key={f.q} className="group py-4">
-                                <summary className="flex items-center justify-between cursor-pointer list-none font-medium">
+                            <details key={f.q} className="group border-b border-ink-300 dark:border-ink-800">
+                                <summary className="flex items-center justify-between gap-4 py-6 cursor-pointer list-none text-xl font-medium [&::-webkit-details-marker]:hidden hover:text-link">
                                     {f.q}
-                                    <ChevronDown className="w-4 h-4 text-zinc-400 transition-transform group-open:rotate-180" />
+                                    <Plus className="w-6 h-6 shrink-0 transition-transform duration-200 group-open:rotate-45" />
                                 </summary>
-                                <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{f.a}</p>
+                                <p className="pb-8 text-lg leading-7 max-w-2xl text-ink-600 dark:text-ink-300">{f.a}</p>
                             </details>
                         ))}
                     </div>
-                    <div className="mt-12 text-center">
-                        <Link to="/signup" className="h-11 px-6 inline-flex items-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium">
-                            Start practising <ArrowRight className="w-4 h-4" />
-                        </Link>
+                </section>
+
+                <section className="bg-haldi text-[#08212A]">
+                    <div className="mx-auto max-w-[1280px] px-4 sm:px-8 py-24 md:py-32">
+                        <h2 className="text-headline wide font-bold max-w-[9em]">Lose money here, not there</h2>
+                        <Link to="/signup" className="press mt-12 inline-flex items-center h-14 px-8 rounded-lg text-lg font-semibold bg-[#08212A] text-white hover:bg-[#1B3E48]">Open a free account</Link>
                     </div>
                 </section>
             </main>
 
-            <footer className="border-t border-zinc-200 dark:border-zinc-800">
-                <div className="mx-auto max-w-6xl px-5 py-8 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
-                    <span>© {new Date().getFullYear()} SmartStock · An educational paper-trading project</span>
-                    <span>Not investment advice. Market data may be delayed.</span>
+            <footer className="bg-[#08212A] text-ink-200">
+                <div className="mx-auto max-w-[1280px] px-4 sm:px-8 py-12 flex flex-wrap items-center justify-between gap-6 text-sm">
+                    <Wordmark className="text-white" />
+                    <p className="max-w-lg">An educational paper-trading project. Not investment advice, and not linked to any exchange or the companies shown. Market data may be delayed.</p>
                 </div>
             </footer>
         </div>

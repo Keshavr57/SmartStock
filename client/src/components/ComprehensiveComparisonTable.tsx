@@ -56,15 +56,15 @@ export default function ComprehensiveComparisonTable({ data, loading }: Comprehe
 
   const getChangeIcon = (value: number | null) => {
     if (value === null || value === undefined) return <Minus className="h-3 w-3" />;
-    if (value > 0) return <TrendingUp className="h-3 w-3 text-green-600" />;
-    if (value < 0) return <TrendingDown className="h-3 w-3 text-red-600" />;
+    if (value > 0) return <TrendingUp className="h-3 w-3 text-gain-600 dark:text-gain-400" />;
+    if (value < 0) return <TrendingDown className="h-3 w-3 text-loss-600 dark:text-loss-400" />;
     return <Minus className="h-3 w-3" />;
   };
 
   const getChangeColor = (value: number | null) => {
     if (value === null || value === undefined) return '';
-    if (value > 0) return 'text-green-600';
-    if (value < 0) return 'text-red-600';
+    if (value > 0) return 'text-gain-600 dark:text-gain-400';
+    if (value < 0) return 'text-loss-600 dark:text-loss-400';
     return '';
   };
 
@@ -76,7 +76,7 @@ export default function ComprehensiveComparisonTable({ data, loading }: Comprehe
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center h-64">
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-4">
               <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
               <p className="text-muted-foreground">Loading comprehensive data...</p>
             </div>
@@ -210,8 +210,8 @@ export default function ComprehensiveComparisonTable({ data, loading }: Comprehe
                     <TableHead className="w-1/4 font-semibold sticky left-0 bg-muted/30 z-10">Metric</TableHead>
                     {availableStocks.map((stock, i) => (
                       <TableHead key={stock.symbol} className={cn(
-                        "text-right font-bold min-w-[120px]",
-                        i === 0 ? "text-blue-600" : i === 1 ? "text-purple-600" : "text-emerald-600"
+                        "text-right font-medium min-w-[120px]",
+                        i === 0 ? "text-link" : i === 1 ? "text-warn-600 dark:text-warn-400" : "text-gain-600 dark:text-gain-400"
                       )}>
                         {stock.symbol}
                       </TableHead>

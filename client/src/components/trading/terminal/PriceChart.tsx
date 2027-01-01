@@ -11,8 +11,8 @@ const TIMEFRAMES = ['1D', '5D', '1M', '3M', '6M', '1Y', '5Y'] as const
 type Timeframe = typeof TIMEFRAMES[number]
 const INTRADAY: Timeframe[] = ['1D', '5D']
 
-const UP = '#059669'
-const DOWN = '#e11d48'
+const UP = '#149E6B'
+const DOWN = '#DD4A3F'
 const IST_OFFSET_S = 19800
 
 // Intraday bars: epoch seconds shifted to IST (the library renders UTC). Daily bars: the IST trading date.
@@ -79,8 +79,8 @@ export default function PriceChart({ symbol, previousClose, live }: PriceChartPr
     // ---- chart instance (re-created on theme change) ----
     useEffect(() => {
         if (!containerRef.current) return
-        const text = dark ? '#a1a1aa' : '#71717a'
-        const grid = dark ? '#27272a' : '#f4f4f5'
+        const text = dark ? '#9CB4B7' : '#4D6469'
+        const grid = dark ? '#153A44' : '#E6EDEC'
         const chart = createChart(containerRef.current, {
             autoSize: true,
             // TradingView attribution is shown as a text credit on the page instead of the in-chart logo.
@@ -88,8 +88,8 @@ export default function PriceChart({ symbol, previousClose, live }: PriceChartPr
             grid: { vertLines: { color: grid }, horzLines: { color: grid } },
             crosshair: {
                 mode: CrosshairMode.Normal,
-                vertLine: { color: dark ? '#52525b' : '#a1a1aa', labelBackgroundColor: '#630ed4' },
-                horzLine: { color: dark ? '#52525b' : '#a1a1aa', labelBackgroundColor: '#630ed4' }
+                vertLine: { color: dark ? '#5C7377' : '#92ABAE', labelBackgroundColor: '#0E606E' },
+                horzLine: { color: dark ? '#5C7377' : '#92ABAE', labelBackgroundColor: '#0E606E' }
             },
             rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.1, bottom: 0.25 } },
             timeScale: { borderVisible: false, rightOffset: 4, minBarSpacing: 2, fixLeftEdge: true, lockVisibleTimeRangeOnResize: true },
@@ -132,7 +132,7 @@ export default function PriceChart({ symbol, previousClose, live }: PriceChartPr
 
         if (timeframe === '1D' && previousClose) {
             priceSeriesRef.current.createPriceLine({
-                price: previousClose, color: dark ? '#71717a' : '#a1a1aa', lineWidth: 1, lineStyle: LineStyle.Dashed,
+                price: previousClose, color: dark ? '#92ABAE' : '#5C7377', lineWidth: 1, lineStyle: LineStyle.Dashed,
                 axisLabelVisible: true, title: 'Prev close'
             })
         }
@@ -175,15 +175,15 @@ export default function PriceChart({ symbol, previousClose, live }: PriceChartPr
 
     return (
         <div className="flex flex-col h-full">
-            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-ink-200 dark:border-ink-800">
                 <div className="flex items-center">
                     {TIMEFRAMES.map(tf => (
                         <button
                             key={tf}
                             onClick={() => setTimeframe(tf)}
-                            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${timeframe === tf
-                                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                                : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'}`}
+                            className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors ${timeframe === tf
+                                ? 'bg-ink-900 text-white dark:bg-ink-100 dark:text-ink-900'
+                                : 'text-ink-500 hover:text-ink-900 hover:bg-ink-100 dark:hover:bg-ink-800 dark:hover:text-ink-100'}`}
                         >
                             {tf}
                         </button>
@@ -191,19 +191,19 @@ export default function PriceChart({ symbol, previousClose, live }: PriceChartPr
                 </div>
                 <div className="flex items-center gap-1">
                     {sessionNote && status === 'ready' && (
-                        <span className="hidden sm:inline text-[11px] text-amber-700 dark:text-amber-400 mr-2">Last session · {sessionNote}</span>
+                        <span className="hidden sm:inline text-xs text-warn-700 dark:text-warn-400 mr-2">Last session · {sessionNote}</span>
                     )}
                     <button
                         onClick={() => setStyle('candles')}
                         title="Candles"
-                        className={`p-1.5 rounded-md ${style === 'candles' ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-400 hover:text-zinc-700'}`}
+                        className={`p-2 rounded-md ${style === 'candles' ? 'bg-ink-100 dark:bg-ink-800 text-ink-900 dark:text-ink-100' : 'text-ink-400 hover:text-ink-700'}`}
                     >
                         <CandlestickChart className="w-4 h-4" />
                     </button>
                     <button
                         onClick={() => setStyle('area')}
                         title="Line"
-                        className={`p-1.5 rounded-md ${style === 'area' ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-400 hover:text-zinc-700'}`}
+                        className={`p-2 rounded-md ${style === 'area' ? 'bg-ink-100 dark:bg-ink-800 text-ink-900 dark:text-ink-100' : 'text-ink-400 hover:text-ink-700'}`}
                     >
                         <LineChart className="w-4 h-4" />
                     </button>
@@ -212,24 +212,24 @@ export default function PriceChart({ symbol, previousClose, live }: PriceChartPr
 
             <div className="relative flex-1 min-h-[320px]">
                 {shown && status === 'ready' && (
-                    <div className="absolute top-2 left-3 right-20 z-10 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] tabular-nums pointer-events-none">
-                        <span className="text-zinc-500">{timeLabel}</span>
-                        <span className="text-zinc-500">O <b className="font-medium text-zinc-800 dark:text-zinc-200">{price(shown.open)}</b></span>
-                        <span className="text-zinc-500">H <b className="font-medium text-zinc-800 dark:text-zinc-200">{price(shown.high)}</b></span>
-                        <span className="text-zinc-500">L <b className="font-medium text-zinc-800 dark:text-zinc-200">{price(shown.low)}</b></span>
-                        <span className="text-zinc-500">C <b className="font-medium text-zinc-800 dark:text-zinc-200">{price(shown.close)}</b></span>
+                    <div className="absolute top-2 left-3 right-20 z-10 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs tabular-nums pointer-events-none">
+                        <span className="text-ink-500">{timeLabel}</span>
+                        <span className="text-ink-500">O <b className="font-medium text-ink-800 dark:text-ink-200">{price(shown.open)}</b></span>
+                        <span className="text-ink-500">H <b className="font-medium text-ink-800 dark:text-ink-200">{price(shown.high)}</b></span>
+                        <span className="text-ink-500">L <b className="font-medium text-ink-800 dark:text-ink-200">{price(shown.low)}</b></span>
+                        <span className="text-ink-500">C <b className="font-medium text-ink-800 dark:text-ink-200">{price(shown.close)}</b></span>
                         {shownChange != null && <span className={`font-medium ${trendClass(shownChange)}`}>{shownChange >= 0 ? '+' : ''}{shownChange.toFixed(2)}%</span>}
-                        <span className="text-zinc-500">Vol <b className="font-medium text-zinc-800 dark:text-zinc-200">{volume(shown.volume)}</b></span>
+                        <span className="text-ink-500">Vol <b className="font-medium text-ink-800 dark:text-ink-200">{volume(shown.volume)}</b></span>
                     </div>
                 )}
                 <div ref={containerRef} className="absolute inset-0" />
                 {status === 'loading' && candles.length === 0 && (
-                    <div className="absolute inset-0 flex items-center justify-center text-sm text-zinc-400 gap-2">
+                    <div className="absolute inset-0 flex items-center justify-center text-sm text-ink-400 gap-2">
                         <RefreshCw className="w-4 h-4 animate-spin" /> Loading chart
                     </div>
                 )}
                 {status === 'error' && candles.length === 0 && (
-                    <div className="absolute inset-0 flex items-center justify-center text-sm text-zinc-500">
+                    <div className="absolute inset-0 flex items-center justify-center text-sm text-ink-500">
                         Chart data is unavailable for this symbol right now.
                     </div>
                 )}
