@@ -8,12 +8,12 @@
   "theme_color": "#DCE7E8",
   "icons": [
     {
-      "src": "/favicon.png",
-      "sizes": "32x32",
+      "src": "/favicon.png?v=2",
+      "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "/apple-touch-icon.png",
+      "src": "/apple-touch-icon.png?v=2",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any maskable"
