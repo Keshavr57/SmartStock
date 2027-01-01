@@ -1,11 +1,11 @@
 {
-  "name": "SmartStock - Trading Platform",
+  "name": "SmartStock",
   "short_name": "SmartStock",
-  "description": "Advanced Trading Platform with AI-powered insights for Indian stock markets",
+  "description": "Practise trading real NSE stocks with virtual cash",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#9333ea",
+  "theme_color": "#DCE7E8",
   "icons": [
     {
       "src": "/favicon.png",

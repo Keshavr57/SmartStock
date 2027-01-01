@@ -61,21 +61,21 @@ export default function Compare() {
                         const change = assetData?.oneDayChangePercent || 0;
                         const isBest = comprehensiveData.length > 1 && change === Math.max(...comprehensiveData.map((d: any) => d?.oneDayChangePercent || 0));
                         return (
-                            <div key={asset} className={`relative bg-white dark:bg-zinc-900 p-6 rounded-xl shadow-sm border flex justify-between items-center group transition-shadow hover: ${isBest ? 'border-green-400 dark:border-green-600 ring-1 ring-green-400/30' : 'border-zinc-100 dark:border-zinc-800'}`}>
+                            <div key={asset} className={`relative bg-white dark:bg-ink-900 p-6 rounded-xl border flex justify-between items-center group transition-colors ${isBest ? 'border-gain-400 dark:border-gain-600 ring-1 ring-gain-400/30' : 'border-ink-100 dark:border-ink-800'}`}>
                                 {isBest && (
-                                    <span className="absolute -top-2.5 left-4 bg-green-500 text-white text-[9px] font-semibold px-2 py-0.5 rounded-full">Best</span>
+                                    <span className="absolute -top-2.5 left-4 bg-gain-500 text-white text-xs font-medium px-2 py-0.5 rounded-full">Best</span>
                                 )}
                                 <div>
-                                    <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">{asset.replace('.NS', '')}</h3>
-                                    <p className="text-[11px] font-bold text-zinc-400">NSE</p>
+                                    <h3 className="text-xl font-semibold text-ink-900 dark:text-white">{asset.replace('.NS', '')}</h3>
+                                    <p className="text-xs font-medium text-ink-400">NSE</p>
                                     {assetData && (
-                                        <p className={`text-xs font-semibold mt-1 ${change >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+                                        <p className={`text-xs font-semibold mt-1 ${change >= 0 ? 'text-gain-600 dark:text-gain-400' : 'text-loss-600 dark:text-loss-400'}`}>
                                             {change >= 0 ? '+' : ''}{change.toFixed(2)}% today
                                         </p>
                                     )}
                                 </div>
                                 <button onClick={() => removeAsset(asset)}
-                                    className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-400 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors border border-zinc-200 dark:border-zinc-700">
+                                    className="w-8 h-8 rounded-full bg-ink-100 dark:bg-ink-900 text-ink-400 hover:bg-loss-500 hover:text-white flex items-center justify-center transition-colors border border-ink-200 dark:border-ink-700">
                                     <X className="h-4 w-4" />
                                 </button>
                             </div>
@@ -83,7 +83,7 @@ export default function Compare() {
                     })}
                     
                     {selectedAssets.length < 3 && (
-                        <div className="bg-zinc-50 dark:bg-zinc-900/50 p-4 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl flex items-center justify-center min-h-[104px]">
+                        <div className="bg-ink-50 dark:bg-ink-900/50 p-4 border border-dashed border-ink-300 dark:border-ink-700 rounded-xl flex items-center justify-center min-h-[104px]">
                             <StockSearchAutocomplete
                                 onSelectStock={addAsset}
                                 selectedSymbols={selectedAssets}
@@ -94,17 +94,17 @@ export default function Compare() {
                 </div>
 
                 {selectedAssets.length > 0 && (
-                    <div className="bg-white dark:bg-zinc-900 rounded-xl p-5 shadow-sm border border-zinc-100 dark:border-zinc-800">
+                    <div className="bg-white dark:bg-ink-900 rounded-xl p-6 border border-ink-100 dark:border-ink-800">
                         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                             <div>
-                                <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">Price Performance</h3>
-                                <p className="text-xs font-bold text-zinc-400">Real closing prices from NSE via Yahoo Finance</p>
+                                <h3 className="text-lg font-semibold text-ink-900 dark:text-white">Price Performance</h3>
+                                <p className="text-xs font-medium text-ink-400">Real closing prices from NSE via Yahoo Finance</p>
                             </div>
-                            <div className="flex bg-zinc-100 dark:bg-zinc-900 rounded-xl p-1">
+                            <div className="flex bg-ink-100 dark:bg-ink-900 rounded-xl p-1">
                                 {RANGES.map(r => (
                                     <button key={r} onClick={() => setRange(r)}
-                                        className={cn('px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors',
-                                            range === r ? 'bg-brand-600 text-white shadow' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white')}>
+                                        className={cn('px-4 py-2 rounded-lg text-xs font-semibold transition-colors',
+                                            range === r ? 'bg-haldi text-ink-950' : 'text-ink-500 hover:text-ink-900 dark:hover:text-white')}>
                                         {r}
                                     </button>
                                 ))}
@@ -116,15 +116,15 @@ export default function Compare() {
                                 const d = dataFor(asset)
                                 const stats = periodStats[asset]
                                 return (
-                                    <div key={asset} className="rounded-xl border border-zinc-100 dark:border-zinc-800 p-4">
+                                    <div key={asset} className="rounded-xl border border-ink-100 dark:border-ink-800 p-4">
                                         <div className="flex items-start justify-between mb-2">
                                             <div>
-                                                <h4 className="font-semibold text-zinc-900 dark:text-white">{asset.replace('.NS', '')}</h4>
-                                                <p className="text-[11px] font-bold text-zinc-400 truncate max-w-[180px]">{d?.name || ''}</p>
+                                                <h4 className="font-semibold text-ink-900 dark:text-white">{asset.replace('.NS', '')}</h4>
+                                                <p className="text-xs font-medium text-ink-400 truncate max-w-[180px]">{d?.name || ''}</p>
                                             </div>
                                             {stats && (
                                                 <span className={cn('text-xs font-semibold px-2 py-1 rounded-lg',
-                                                    stats.periodReturn >= 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500')}>
+                                                    stats.periodReturn >= 0 ? 'bg-gain-50 text-gain-600 dark:text-gain-400' : 'bg-loss-50 text-loss-600 dark:text-loss-400')}>
                                                     {stats.periodReturn >= 0 ? '+' : ''}{stats.periodReturn.toFixed(2)}% · {range}
                                                 </span>
                                             )}
@@ -134,19 +134,19 @@ export default function Compare() {
                                             range={range}
                                             onStats={s => setPeriodStats(prev => ({ ...prev, [asset]: s }))}
                                         />
-                                        <div className="grid grid-cols-2 gap-2 mt-3">
+                                        <div className="grid grid-cols-2 gap-2 mt-4">
                                             {[
                                                 { label: 'Price', value: d?.lastTradedPrice != null ? `₹${d.lastTradedPrice.toLocaleString('en-IN')}` : 'N/A' },
                                                 { label: 'Today', value: d?.oneDayChangePercent != null ? `${d.oneDayChangePercent >= 0 ? '+' : ''}${d.oneDayChangePercent.toFixed(2)}%` : 'N/A',
-                                                  tone: d?.oneDayChangePercent != null ? (d.oneDayChangePercent >= 0 ? 'text-green-600' : 'text-red-500') : '' },
+                                                  tone: d?.oneDayChangePercent != null ? (d.oneDayChangePercent >= 0 ? 'text-gain-600 dark:text-gain-400' : 'text-loss-600 dark:text-loss-400') : '' },
                                                 { label: 'P/E', value: formatNum(d?.peRatio) },
                                                 { label: 'ROE', value: d?.roe != null ? `${d.roe.toFixed(2)}%` : 'N/A' },
                                                 { label: `${range} High`, value: stats ? `₹${stats.high.toFixed(2)}` : 'N/A' },
                                                 { label: `${range} Low`, value: stats ? `₹${stats.low.toFixed(2)}` : 'N/A' }
                                             ].map(item => (
-                                                <div key={item.label} className="bg-zinc-50 dark:bg-zinc-800/50 px-3 py-2 rounded-xl">
-                                                    <div className="text-[11px] font-bold text-zinc-500">{item.label}</div>
-                                                    <div className={cn('font-semibold text-sm text-zinc-900 dark:text-white', item.tone)}>
+                                                <div key={item.label} className="bg-ink-50 dark:bg-ink-800/50 px-4 py-2 rounded-xl">
+                                                    <div className="text-xs font-medium text-ink-500">{item.label}</div>
+                                                    <div className={cn('font-semibold text-sm text-ink-900 dark:text-white', item.tone)}>
                                                         {comprehensiveLoading && !d ? '…' : item.value}
                                                     </div>
                                                 </div>
@@ -164,8 +164,8 @@ export default function Compare() {
                 )}
 
                 {selectedAssets.length > 0 && (
-                    <div className="bg-white dark:bg-zinc-900 rounded-xl p-5 shadow-sm border border-zinc-100 dark:border-zinc-800 mt-8 overflow-hidden">
-                        <h3 className="text-xl font-semibold text-zinc-900 dark:text-white mb-6">Detailed Fundamentals Table</h3>
+                    <div className="bg-white dark:bg-ink-900 rounded-xl p-6 border border-ink-100 dark:border-ink-800 mt-8 overflow-hidden">
+                        <h3 className="text-xl font-semibold text-ink-900 dark:text-white mb-6">Detailed Fundamentals Table</h3>
                         <div className="overflow-x-auto pb-4">
                             <ComprehensiveComparisonTable 
                                 data={comprehensiveData} 

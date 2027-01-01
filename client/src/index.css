@@ -4,120 +4,98 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --radius: 0.5rem;
+    --haldi: 255 198 26;
+    --haldi-deep: 242 178 0;
+    --haldi-soft: 255 241 196;
+    --mark: 14 96 110;
+    --link: 11 82 95;
+    --ink-400: 92 115 119;
+    --ink-500: 77 100 105;
+    --surface: 255 255 255;
+    --sunken: 230 237 236;
+    --foreground: 8 33 42;
+    --border: 210 221 220;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --haldi-soft: 56 62 36;
+    --mark: 255 198 26;
+    --link: 255 214 92;
+    --ink-400: 146 171 174;
+    --ink-500: 156 180 183;
+    --surface: 13 44 53;
+    --sunken: 27 62 72;
+    --foreground: 242 246 245;
+    --border: 27 62 72;
   }
-}
 
-@layer base {
   * {
-    @apply border-zinc-200 dark:border-zinc-800 transition-colors duration-200;
+    @apply border-border;
   }
 
   body {
-    @apply bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 overflow-x-hidden;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-ink-50 dark:bg-ink-950 text-ink-950 dark:text-ink-50 font-sans antialiased overflow-x-hidden;
+  }
+
+  h1, h2, h3 {
+    @apply font-display;
+  }
+
+  a, button, input, textarea, select {
+    @apply transition-colors;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--mark));
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(var(--haldi));
+    color: #08212A;
   }
 }
 
-.gradient-text {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-[#4F46E5] to-[#7C3AED];
-}
-
-.premium-gradient {
-  @apply bg-gradient-to-r from-purple-600 to-purple-700;
-}
-
-.glass {
-  @apply bg-white/70 dark:bg-black/70 backdrop-blur-md border border-white/20 dark:border-white/10;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-zinc-300 dark:bg-zinc-800 rounded-full hover:bg-zinc-400 dark:hover:bg-zinc-700;
-}
-/* Chat-specific smooth scrolling improvements */
-.chat-container {
-  scroll-behavior: smooth;
-  overflow-anchor: none;
-}
-
-.chat-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.chat-container::-webkit-scrollbar-thumb {
-  @apply bg-zinc-200 dark:bg-zinc-700 rounded-full;
-}
-
-.chat-container::-webkit-scrollbar-thumb:hover {
-  @apply bg-zinc-300 dark:bg-zinc-600;
-}
-
-/* Smooth message animations */
-.message-enter {
-  animation: messageSlideIn 0.3s ease-out;
-}
-
-@keyframes messageSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+@layer components {
+  /* Every button answers a hover, a press and a result (see Button in components/ds). */
+  .press {
+    transition: transform 160ms cubic-bezier(.2, .8, .2, 1), background-color 160ms, color 160ms, border-color 160ms, box-shadow 160ms;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .press:not(:disabled):active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  /* The main action: a haldi block with a printed ink edge that it is pushed into. */
+  .btn-main {
+    @apply press bg-haldi text-ink-950 font-semibold;
+    box-shadow: 0 2px 0 0 rgb(178 128 0);
+  }
+  .btn-main:not(:disabled):hover {
+    @apply bg-haldi-deep;
+  }
+  .wide {
+    font-stretch: 118%;
   }
 }
 
-/* Ensure smooth scrolling globally */
-html {
-  scroll-behavior: smooth;
+.done-tick path {
+  stroke-dasharray: 24;
+  animation: tick 260ms 60ms ease-out both;
+}
+@keyframes tick {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { @apply bg-ink-300 dark:bg-ink-700; border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

@@ -1,20 +1,22 @@
-import { useState } from "react"
+import { Suspense, lazy, useState } from "react"
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from "react-router-dom"
 import AppShell from "@/components/shell/AppShell"
-import Home from "@/pages/Home"
-import Compare from "@/pages/Compare"
-import IPOs from "@/pages/IPOs"
-import Learn from "@/pages/ComprehensiveLearn"
-import AIAdvisor from "@/pages/AIAdvisor"
-import News from "@/pages/News"
-import VirtualTrading from "@/pages/VirtualTrading"
-import Portfolio from "@/pages/Portfolio"
-import StockPage from "@/pages/StockPage"
-import Landing from "@/pages/Landing"
-import Login from "@/pages/Login"
-import Signup from "@/pages/Signup"
 import { authService } from "./lib/auth"
 import "./lib/theme"
+
+// Each page loads on demand, so the 3D landing page and the trading charts never weigh each other down.
+const Home = lazy(() => import("@/pages/Home"))
+const Compare = lazy(() => import("@/pages/Compare"))
+const IPOs = lazy(() => import("@/pages/IPOs"))
+const Learn = lazy(() => import("@/pages/ComprehensiveLearn"))
+const AIAdvisor = lazy(() => import("@/pages/AIAdvisor"))
+const News = lazy(() => import("@/pages/News"))
+const VirtualTrading = lazy(() => import("@/pages/VirtualTrading"))
+const Portfolio = lazy(() => import("@/pages/Portfolio"))
+const StockPage = lazy(() => import("@/pages/StockPage"))
+const Landing = lazy(() => import("@/pages/Landing"))
+const Login = lazy(() => import("@/pages/Login"))
+const Signup = lazy(() => import("@/pages/Signup"))
 
 function AppContent() {
     const [isAuthenticated, setIsAuthenticated] = useState(() => authService.isAuthenticated())
@@ -34,17 +36,17 @@ function AppContent() {
 
     if (!isAuthenticated) {
         return (
-            <Routes>
+            <Suspense fallback={null}><Routes>
                 <Route path="/login" element={<Login onLogin={handleLogin} />} />
                 <Route path="/signup" element={<Signup onLogin={handleLogin} />} />
-                <Route path="*" element={<Landing onLogin={handleLogin} />} />
-            </Routes>
+                <Route path="*" element={<Landing />} />
+            </Routes></Suspense>
         )
     }
 
     return (
         <AppShell onLogout={handleLogout}>
-            <Routes>
+            <Suspense fallback={null}><Routes>
                 <Route path="/" element={<Navigate to="/home" replace />} />
                 <Route path="/home" element={<Home />} />
                 <Route path="/stock/:symbol" element={<StockPage />} />
@@ -58,7 +60,7 @@ function AppContent() {
                 <Route path="/login" element={<Navigate to="/home" replace />} />
                 <Route path="/signup" element={<Navigate to="/home" replace />} />
                 <Route path="*" element={<Navigate to="/home" replace />} />
-            </Routes>
+            </Routes></Suspense>
         </AppShell>
     )
 }

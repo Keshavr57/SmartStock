@@ -7,6 +7,7 @@ import {
     fetchAccount, fetchMarketStatus, fetchOrders, fetchPositions, fetchQuote,
     price, rupees, signedPct, signedRupees, ticker, trendClass, usePolling, volume
 } from '@/lib/market'
+import { cn } from '@/lib/utils'
 import type { AccountSummary, MarketStatus, Order, Position, Quote } from '@/lib/market'
 
 // Where `value` sits between `low` and `high`, as a percentage for range bars.
@@ -17,11 +18,11 @@ function RangeBar({ label, low, high, value }: { label: string; low?: number | n
     const pos = rangePosition(value, low, high)
     return (
         <div className="min-w-0">
-            <p className="text-[11px] text-zinc-500 mb-1">{label}</p>
-            <div className="flex items-center gap-2 text-xs tabular-nums text-zinc-700 dark:text-zinc-300">
+            <p className="text-xs text-ink-500 mb-1">{label}</p>
+            <div className="flex items-center gap-2 text-xs tabular-nums text-ink-700 dark:text-ink-300">
                 <span>{price(low)}</span>
-                <div className="relative flex-1 h-1 rounded-full bg-zinc-200 dark:bg-zinc-700 min-w-[48px]">
-                    {pos != null && <span className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-zinc-800 dark:bg-zinc-200" style={{ left: `${pos}%` }} />}
+                <div className="relative flex-1 h-1 rounded-full bg-ink-200 dark:bg-ink-700 min-w-[48px]">
+                    {pos != null && <span className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-ink-800 dark:bg-ink-200" style={{ left: `${pos}%` }} />}
                 </div>
                 <span>{price(high)}</span>
             </div>
@@ -32,13 +33,13 @@ function RangeBar({ label, low, high, value }: { label: string; low?: number | n
 function Stat({ label, value, className = '' }: { label: string; value: string; className?: string }) {
     return (
         <div className="min-w-0">
-            <p className="text-[11px] text-zinc-500">{label}</p>
-            <p className={`text-sm font-medium tabular-nums text-zinc-900 dark:text-zinc-100 truncate ${className}`}>{value}</p>
+            <p className="text-xs text-ink-500">{label}</p>
+            <p className={cn('text-sm font-medium tabular-nums truncate', className || 'text-ink-900 dark:text-ink-100')}>{value}</p>
         </div>
     )
 }
 
-const panel = 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl'
+const panel = 'bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-800 rounded-xl'
 
 export default function VirtualTrading() {
     const [params, setParams] = useSearchParams()
@@ -67,20 +68,20 @@ export default function VirtualTrading() {
     const watchlist = <WatchlistPanel selected={symbol} onSelect={selectSymbol} live={live} />
 
     return (
-        <section className="p-3 md:p-4 space-y-3" id="virtual-trading">
+        <section className="p-4 md:p-4 space-y-4" id="virtual-trading">
             {/* Account summary (market status and indices live in the top bar) */}
-            <div className={`${panel} flex flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3`}>
+            <div className={`${panel} flex flex-wrap items-center gap-x-8 gap-y-4 px-4 py-4`}>
                 <Stat label="Account value" value={rupees(account?.totalValue)} />
                 <Stat label="Cash" value={rupees(account?.availableBalance)} />
                 <Stat label="Invested" value={rupees(account?.totalInvested)} />
                 <Stat label="Today's P&L" value={account ? signedRupees(account.dayPnL) : '—'} className={trendClass(account?.dayPnL)} />
                 <Stat label="Total P&L" value={account ? `${signedRupees(account.totalPnL)} (${signedPct(account.totalPnLPercent)})` : '—'} className={trendClass(account?.totalPnL)} />
                 {market && !market.isOpen && (
-                    <span className="ml-auto text-xs text-zinc-500">{market.status} · paper orders fill at the last traded price</span>
+                    <span className="ml-auto text-xs text-ink-500">{market.status} · paper orders fill at the last traded price</span>
                 )}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[260px_minmax(0,1fr)_320px] gap-3 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[260px_minmax(0,1fr)_320px] gap-4 items-start">
                 {/* Watchlist column on wide screens; below 2xl it moves into the bottom panel */}
                 <aside className={`${panel} hidden 2xl:flex flex-col overflow-hidden sticky top-[4.25rem] h-[calc(100vh-5.25rem)]`}>
                     {watchlist}
@@ -89,22 +90,22 @@ export default function VirtualTrading() {
                 {/* Instrument + chart + blotter */}
                 <div className="space-y-3 min-w-0">
                     <div className={`${panel} overflow-hidden`}>
-                        <div className="px-4 pt-4 pb-3 flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800">
+                        <div className="px-4 pt-4 pb-4 flex flex-wrap items-end justify-between gap-4 border-b border-ink-200 dark:border-ink-800">
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{ticker(symbol)}</h1>
-                                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">NSE</span>
+                                    <h1 className="text-lg font-semibold text-ink-900 dark:text-ink-100">{ticker(symbol)}</h1>
+                                    <span className="text-xs px-2 py-0.5 rounded bg-ink-100 dark:bg-ink-800 text-ink-500">NSE</span>
                                 </div>
-                                <p className="text-xs text-zinc-500 truncate">{quoteForSymbol?.name ?? ' '}</p>
+                                <p className="text-xs text-ink-500 truncate">{quoteForSymbol?.name ?? ' '}</p>
                             </div>
-                            <div className="flex items-baseline gap-3 tabular-nums">
-                                <span className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100">{rupees(quoteForSymbol?.price)}</span>
+                            <div className="flex items-baseline gap-4 tabular-nums">
+                                <span className="text-2xl font-semibold text-ink-900 dark:text-ink-100">{rupees(quoteForSymbol?.price)}</span>
                                 <span className={`text-sm font-medium ${trendClass(chg)}`}>
                                     {chg == null ? '—' : `${signedRupees(chg)} (${signedPct(quoteForSymbol?.changePercent)})`}
                                 </span>
                             </div>
                         </div>
-                        <div className="px-4 py-3 grid grid-cols-2 min-[1400px]:grid-cols-4 gap-x-6 gap-y-3 border-b border-zinc-200 dark:border-zinc-800">
+                        <div className="px-4 py-4 grid grid-cols-2 max-sm:[&>*:nth-child(n+3)]:col-span-2 min-[1400px]:grid-cols-4 gap-x-6 gap-y-4 border-b border-ink-200 dark:border-ink-800">
                             <Stat label="Prev. close" value={price(quoteForSymbol?.previousClose)} />
                             <Stat label="Volume" value={volume(quoteForSymbol?.volume)} />
                             <RangeBar label="Day range" low={quoteForSymbol?.dayLow} high={quoteForSymbol?.dayHigh} value={quoteForSymbol?.price} />
@@ -140,9 +141,9 @@ export default function VirtualTrading() {
                 </aside>
             </div>
 
-            <p className="text-[11px] text-zinc-400 px-1">
+            <p className="text-xs text-ink-400 px-1">
                 Paper trading with ₹1,00,000 virtual cash. Prices from NSE via Yahoo Finance; delayed quotes may differ slightly from exchange terminals.
-                Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="underline hover:text-zinc-600">TradingView</a>.
+                Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="underline hover:text-ink-600">TradingView</a>.
             </p>
         </section>
     )

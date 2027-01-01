@@ -12,17 +12,22 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/anek-latin": "^6.0.3",
+    "@fontsource-variable/ibm-plex-sans": "^6.0.3",
+    "@gsap/react": "^2.1.2",
     "@nivo/core": "^0.99.0",
     "@nivo/line": "^0.99.0",
     "@radix-ui/react-progress": "^1.1.8",
     "@radix-ui/react-scroll-area": "^1.2.10",
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tabs": "^1.1.13",
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.1.18",
     "axios": "^1.13.2",
     "chart.js": "^4.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
     "lightweight-charts": "^4.2.3",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
@@ -34,7 +39,8 @@
     "remark-gfm": "^4.0.0",
     "socket.io-client": "^4.8.3",
     "tailwind-merge": "^3.4.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -42,6 +48,7 @@
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@types/react-router-dom": "^5.3.3",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react-swc": "^4.2.2",
     "autoprefixer": "^10.4.23",
     "eslint": "^9.39.1",

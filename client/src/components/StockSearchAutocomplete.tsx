@@ -101,7 +101,7 @@ export default function StockSearchAutocomplete({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           disabled={isMaxReached}
-          className="w-full pl-10 pr-4 py-2 border border-input rounded-lg bg-background text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full pl-12 pr-4 py-2 border border-input rounded-lg bg-background text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
         />
       </div>
 
@@ -115,7 +115,7 @@ export default function StockSearchAutocomplete({
             <button
               key={stock.symbol}
               onClick={() => handleSelect(stock)}
-              className="w-full text-left px-4 py-3 hover:bg-muted transition-colors border-b last:border-b-0"
+              className="w-full text-left px-4 py-4 hover:bg-muted transition-colors border-b last:border-b-0"
             >
               <div className="flex items-center justify-between">
                 <div>

@@ -45,7 +45,7 @@ function IndexCard({ symbol, label, quote }: { symbol: string; label: string; qu
         <Panel className="p-4">
             <div className="flex items-start justify-between gap-2">
                 <div>
-                    <p className="text-xs font-medium text-zinc-500">{label}</p>
+                    <p className="text-xs font-medium text-ink-500">{label}</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">{quote ? price(quote.price) : <Skeleton className="h-6 w-24" />}</p>
                     <p className="text-xs tabular-nums mt-0.5">
                         <span className={trendClass(quote?.change)}>{signedRupees(quote?.change).replace('₹', '')}</span>{' '}
@@ -83,11 +83,11 @@ export default function Home() {
 
     return (
         <Page>
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">{greeting()}{firstName() ? `, ${firstName()}` : ''}</h1>
-                    <p className="text-sm text-zinc-500 mt-1">
-                        {today} · <span className={live ? 'text-emerald-600 dark:text-emerald-400' : ''}>{market?.status ?? 'Checking market…'}</span>
+                    <h1 className="text-[2rem] leading-none font-semibold tracking-tight">{greeting()}{firstName() ? `, ${firstName()}` : ''}</h1>
+                    <p className="text-sm text-ink-500 mt-2">
+                        {today} · <span className={live ? 'text-gain-600 dark:text-gain-400' : ''}>{market?.status ?? 'Checking market…'}</span>
                     </p>
                 </div>
                 <Button variant="primary" onClick={() => navigate('/virtual-trading')}>
@@ -97,29 +97,32 @@ export default function Home() {
 
             {/* Account + indices */}
             <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)] gap-4 mb-4">
-                <Panel className="p-5">
-                    <p className="text-xs font-medium text-zinc-500">Account value</p>
-                    <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{account ? rupees(account.totalValue) : <Skeleton className="h-9 w-48" />}</p>
-                    <div className="mt-4 grid grid-cols-2 gap-4">
+                {/* The one dark panel on the page: what the account is worth. `dark` gives its contents the dark tokens. */}
+                <div className="dark bg-[#0B3540] text-ink-50 rounded-xl p-6 flex flex-col justify-between gap-6">
+                    <div>
+                        <p className="text-sm text-ink-200">Account value</p>
+                        <p className="mt-2 font-display font-bold text-5xl leading-none tracking-tight">{account ? rupees(account.totalValue) : <Skeleton className="h-12 w-64 max-w-full" />}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <p className="text-xs text-zinc-500">Today's P&amp;L</p>
-                            <p className="mt-0.5 text-sm font-semibold"><Delta value={account?.dayPnL} kind="rupees" /> <Delta value={account?.dayPnLPercent} className="text-xs font-normal" /></p>
+                            <p className="text-xs text-ink-200">Today's P&amp;L</p>
+                            <p className="mt-1 font-semibold"><Delta value={account?.dayPnL} kind="rupees" /> <Delta value={account?.dayPnLPercent} className="text-xs font-normal" /></p>
                         </div>
                         <div>
-                            <p className="text-xs text-zinc-500">Total P&amp;L</p>
-                            <p className="mt-0.5 text-sm font-semibold"><Delta value={account?.totalPnL} kind="rupees" /> <Delta value={account?.totalPnLPercent} className="text-xs font-normal" /></p>
+                            <p className="text-xs text-ink-200">Total P&amp;L</p>
+                            <p className="mt-1 font-semibold"><Delta value={account?.totalPnL} kind="rupees" /> <Delta value={account?.totalPnLPercent} className="text-xs font-normal" /></p>
                         </div>
                     </div>
-                    <div className="mt-5">
-                        <div className="flex h-2 rounded-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                            <div className="bg-brand-500" style={{ width: `${100 - cashShare}%` }} />
+                    <div>
+                        <div className="h-2 bg-ink-700 overflow-hidden rounded-sm">
+                            <div className="h-full bg-haldi transition-[width] duration-500" style={{ width: `${100 - cashShare}%` }} />
                         </div>
-                        <div className="mt-2 flex justify-between text-xs tabular-nums">
-                            <span className="flex items-center gap-1.5 text-zinc-500"><span className="w-2 h-2 rounded-full bg-brand-500" />Invested {rupees(account?.currentValue)}</span>
-                            <span className="flex items-center gap-1.5 text-zinc-500"><span className="w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-600" />Cash {rupees(account?.availableBalance)}</span>
+                        <div className="mt-2 flex flex-wrap justify-between gap-x-4 text-xs text-ink-200 tabular-nums">
+                            <span>Invested {rupees(account?.currentValue)}</span>
+                            <span>Cash {rupees(account?.availableBalance)}</span>
                         </div>
                     </div>
-                </Panel>
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                     {INDICES.map(i => <IndexCard key={i.symbol} {...i} quote={indices?.find(q => q.symbol === i.symbol)} />)}
                 </div>
@@ -131,21 +134,21 @@ export default function Home() {
                         <PanelHeader
                             title="Holdings"
                             subtitle={positions ? `${positions.length} ${positions.length === 1 ? 'stock' : 'stocks'}` : undefined}
-                            action={<Link to="/portfolio" className="text-xs font-medium text-brand-600 dark:text-brand-300 hover:underline">View portfolio</Link>}
+                            action={<Link to="/portfolio" className="text-xs font-medium text-link hover:underline">View portfolio</Link>}
                         />
                         {positions && positions.length > 0 ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full">
-                                    <thead><tr className="border-y border-zinc-100 dark:border-zinc-800">
+                                    <thead><tr className="border-y border-ink-100 dark:border-ink-800">
                                         <th className={tableHead}>Stock</th><th className={tableHead}>Qty</th><th className={tableHead}>LTP</th>
                                         <th className={tableHead}>Value</th><th className={tableHead}>P&amp;L</th><th className={tableHead}>Day</th>
                                     </tr></thead>
-                                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                                    <tbody className="divide-y divide-ink-100 dark:divide-ink-800">
                                         {positions.slice(0, 6).map(p => (
-                                            <tr key={p.symbol} onClick={() => navigate(`/stock/${p.symbol}`)} className="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                                            <tr key={p.symbol} onClick={() => navigate(`/stock/${p.symbol}`)} className="cursor-pointer hover:bg-ink-50 dark:hover:bg-ink-800/50">
                                                 <td className={tableCell}>
                                                     <span className="font-medium">{ticker(p.symbol)}</span>
-                                                    <span className="block text-xs text-zinc-500 truncate max-w-[180px]">{p.name}</span>
+                                                    <span className="block text-xs text-ink-500 truncate max-w-[180px]">{p.name}</span>
                                                 </td>
                                                 <td className={tableCell}>{p.quantity}</td>
                                                 <td className={tableCell}>{price(p.currentPrice)}</td>
@@ -173,17 +176,17 @@ export default function Home() {
                             subtitle="Large-cap NSE stocks, last session"
                             action={<Segmented value={moverTab} onChange={setMoverTab} options={[{ value: 'gainers', label: 'Gainers' }, { value: 'losers', label: 'Losers' }]} />}
                         />
-                        <ul className="divide-y divide-zinc-100 dark:divide-zinc-800 border-t border-zinc-100 dark:border-zinc-800">
-                            {!movers && [0, 1, 2, 3, 4].map(i => <li key={i} className="px-4 py-3"><Skeleton className="h-6" /></li>)}
-                            {movers && moverRows.length === 0 && <li className="px-4 py-6 text-sm text-center text-zinc-500">Market movers are unavailable right now.</li>}
+                        <ul className="divide-y divide-ink-100 dark:divide-ink-800 border-t border-ink-100 dark:border-ink-800">
+                            {!movers && [0, 1, 2, 3, 4].map(i => <li key={i} className="px-4 py-4"><Skeleton className="h-6" /></li>)}
+                            {movers && moverRows.length === 0 && <li className="px-4 py-6 text-sm text-center text-ink-500">Market movers are unavailable right now.</li>}
                             {moverRows.map(m => (
                                 <li key={m.symbol}>
-                                    <Link to={`/stock/${m.symbol}.NS`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                                    <Link to={`/stock/${m.symbol}.NS`} className="flex items-center justify-between gap-4 px-4 py-2 hover:bg-ink-50 dark:hover:bg-ink-800/50">
                                         <span className="min-w-0">
                                             <span className="block text-sm font-medium">{m.symbol}</span>
-                                            <span className="block text-xs text-zinc-500 truncate">{m.name}</span>
+                                            <span className="block text-xs text-ink-500 truncate">{m.name}</span>
                                         </span>
-                                        <span className="flex items-center gap-3 text-sm tabular-nums">
+                                        <span className="flex items-center gap-4 text-sm tabular-nums">
                                             <span>{price(m.price)}</span>
                                             <DeltaPill value={m.change} className="min-w-[64px] justify-center" />
                                         </span>
@@ -196,16 +199,16 @@ export default function Home() {
 
                 <div className="space-y-4 min-w-0">
                     <Panel>
-                        <PanelHeader title="Market news" action={<Link to="/news" className="text-xs font-medium text-brand-600 dark:text-brand-300 hover:underline">All news</Link>} />
+                        <PanelHeader title="Market news" action={<Link to="/news" className="text-xs font-medium text-link hover:underline">All news</Link>} />
                         <ul className="pb-2">
                             {!news && [0, 1, 2, 3].map(i => <li key={i} className="px-4 py-2"><Skeleton className="h-10" /></li>)}
-                            {news?.length === 0 && <li className="px-4 pb-4 text-sm text-zinc-500">News feeds are unavailable right now.</li>}
+                            {news?.length === 0 && <li className="px-4 pb-4 text-sm text-ink-500">News feeds are unavailable right now.</li>}
                             {news?.slice(0, 6).map(n => (
                                 <li key={n.id}>
-                                    <a href={n.link} target="_blank" rel="noreferrer" className="block px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                                    <a href={n.link} target="_blank" rel="noreferrer" className="block px-4 py-2 hover:bg-ink-50 dark:hover:bg-ink-800/50">
                                         <p className="text-sm leading-snug line-clamp-2">{n.title}</p>
-                                        <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
-                                            <span className={`w-1.5 h-1.5 rounded-full ${n.sentiment === 'positive' ? 'bg-emerald-500' : n.sentiment === 'negative' ? 'bg-rose-500' : 'bg-zinc-400'}`} />
+                                        <p className="mt-1 flex items-center gap-2 text-xs text-ink-500">
+                                            <span className={`w-1.5 h-1.5 rounded-full ${n.sentiment === 'positive' ? 'bg-gain-500' : n.sentiment === 'negative' ? 'bg-loss-500' : 'bg-ink-400'}`} />
                                             {n.source} · {timeAgo(n.publishedAt)}
                                             {n.symbols[0] && <Badge className="ml-1">{ticker(n.symbols[0])}</Badge>}
                                         </p>
@@ -216,18 +219,18 @@ export default function Home() {
                     </Panel>
 
                     <Panel>
-                        <PanelHeader title="IPO calendar" subtitle="Open and upcoming on NSE" action={<Link to="/ipos" className="text-xs font-medium text-brand-600 dark:text-brand-300 hover:underline">All IPOs</Link>} />
+                        <PanelHeader title="IPO calendar" subtitle="Open and upcoming on NSE" action={<Link to="/ipos" className="text-xs font-medium text-link hover:underline">All IPOs</Link>} />
                         <ul className="pb-2">
                             {!ipos && [0, 1].map(i => <li key={i} className="px-4 py-2"><Skeleton className="h-10" /></li>)}
                             {ipos && activeIpos.length === 0 && (
-                                <li className="px-4 pb-4 text-sm text-zinc-500 flex items-center gap-2"><Rocket className="w-4 h-4" /> No IPOs open or scheduled right now.</li>
+                                <li className="px-4 pb-4 text-sm text-ink-500 flex items-center gap-2"><Rocket className="w-4 h-4" /> No IPOs open or scheduled right now.</li>
                             )}
                             {activeIpos.map(i => (
                                 <li key={i.symbol}>
-                                    <Link to="/ipos" className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                                    <Link to="/ipos" className="flex items-center justify-between gap-4 px-4 py-2 hover:bg-ink-50 dark:hover:bg-ink-800/50">
                                         <span className="min-w-0">
                                             <span className="block text-sm font-medium truncate">{i.name}</span>
-                                            <span className="block text-xs text-zinc-500 tabular-nums">
+                                            <span className="block text-xs text-ink-500 tabular-nums">
                                                 {shortDate(i.openDate)} – {shortDate(i.closeDate)}{i.priceBand ? ` · ₹${i.priceBand.min}–${i.priceBand.max}` : ''}
                                             </span>
                                         </span>
@@ -236,7 +239,7 @@ export default function Home() {
                                 </li>
                             ))}
                         </ul>
-                        <Link to="/ipos" className="flex items-center justify-center gap-1 border-t border-zinc-100 dark:border-zinc-800 py-2.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+                        <Link to="/ipos" className="flex items-center justify-center gap-1 border-t border-ink-100 dark:border-ink-800 py-2 text-xs font-medium text-ink-500 hover:text-ink-900 dark:hover:text-ink-100">
                             Recently listed & closed IPOs <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                     </Panel>

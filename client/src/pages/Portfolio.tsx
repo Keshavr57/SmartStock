@@ -8,7 +8,7 @@ import { Button, Delta, EmptyState, Page, PageHeader, Panel, PanelHeader, Segmen
 
 type SectorPosition = Position & { sector?: string }
 
-const PALETTE = ['#630ed4', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#f97316', '#64748b']
+const PALETTE = ['#0E606E', '#FFC61A', '#5FA3AD', '#B98200', '#2A505A', '#9CCBD1', '#7C8F3A', '#D9C27A', '#6F888C']
 
 // SVG donut: one arc per slice, cash shown last in neutral grey.
 function Donut({ slices, size = 168 }: { slices: { label: string; value: number; color: string }[]; size?: number }) {
@@ -23,7 +23,7 @@ function Donut({ slices, size = 168 }: { slices: { label: string; value: number;
     }))
     return (
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
-            <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="18" className="stroke-zinc-100 dark:stroke-zinc-800" />
+            <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="18" className="stroke-ink-100 dark:stroke-ink-800" />
             {arcs.map(a => (
                 <circle key={a.label} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={a.color} strokeWidth="18"
                     strokeDasharray={`${Math.max(a.len - 1.5, 0)} ${c}`} strokeDashoffset={-a.start} />
@@ -56,7 +56,7 @@ export default function Portfolio() {
         const rest = sorted.slice(7).reduce((a, [, v]) => a + v, 0)
         const list = top.map(([label, value], i) => ({ label, value, color: PALETTE[i] }))
         if (rest > 0) list.push({ label: 'Others', value: rest, color: PALETTE[7] })
-        if (account?.availableBalance) list.push({ label: 'Cash', value: account.availableBalance, color: '#d4d4d8' })
+        if (account?.availableBalance) list.push({ label: 'Cash', value: account.availableBalance, color: '#C3D1D1' })
         return list
     }, [positions, allocBy, account?.availableBalance])
     const sliceTotal = slices.reduce((a, s) => a + s.value, 0) || 1
@@ -82,8 +82,8 @@ export default function Portfolio() {
                 actions={<Button variant="ghost" size="sm" onClick={resetAccount} disabled={resetting}><RotateCcw className="w-3.5 h-3.5" /> Reset account</Button>}
             />
 
-            <Panel className="p-5 mb-4">
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-5">
+            <Panel className="p-6 mb-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-6">
                     <Stat label="Account value" value={account ? rupees(account.totalValue) : <Skeleton className="h-6 w-28" />} />
                     <Stat label="Holdings value" value={rupees(holdingsValue)} sub={`Invested ${rupees(account?.totalInvested)}`} />
                     <Stat label="Unrealised P&L" value={<Delta value={account?.totalPnL} kind="rupees" />} sub={<Delta value={account?.totalPnLPercent} />} />
@@ -113,17 +113,17 @@ export default function Portfolio() {
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full">
-                                    <thead><tr className="border-b border-zinc-100 dark:border-zinc-800">
+                                    <thead><tr className="border-b border-ink-100 dark:border-ink-800">
                                         <th className={tableHead}>Stock</th><th className={tableHead}>Qty</th><th className={tableHead}>Avg. cost</th>
                                         <th className={tableHead}>LTP</th><th className={tableHead}>Current value</th><th className={tableHead}>P&amp;L</th>
                                         <th className={tableHead}>Day</th><th className={tableHead}>Weight</th>
                                     </tr></thead>
-                                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                                    <tbody className="divide-y divide-ink-100 dark:divide-ink-800">
                                         {positions.map(p => (
-                                            <tr key={p.symbol} onClick={() => navigate(`/stock/${p.symbol}`)} className="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                                            <tr key={p.symbol} onClick={() => navigate(`/stock/${p.symbol}`)} className="cursor-pointer hover:bg-ink-50 dark:hover:bg-ink-800/50">
                                                 <td className={tableCell}>
                                                     <span className="font-medium">{ticker(p.symbol)}</span>
-                                                    <span className="block text-xs text-zinc-500">{p.sector}</span>
+                                                    <span className="block text-xs text-ink-500">{p.sector}</span>
                                                 </td>
                                                 <td className={tableCell}>{p.quantity}</td>
                                                 <td className={tableCell}>{price(p.avgPrice)}</td>
@@ -141,30 +141,30 @@ export default function Portfolio() {
                     )}
                     {tab === 'orders' && (
                         <>
-                            <div className="px-4 pt-3">
+                            <div className="px-4 pt-4">
                                 <Segmented value={orderFilter} onChange={setOrderFilter} options={[{ value: 'all', label: 'All' }, { value: 'BUY', label: 'Buys' }, { value: 'SELL', label: 'Sells' }]} />
                             </div>
                             {filteredOrders.length === 0 ? <EmptyState title="No orders" description="Orders you place on the Trade screen are listed here." /> : (
                                 <div className="overflow-x-auto mt-2">
                                     <table className="w-full">
-                                        <thead><tr className="border-b border-zinc-100 dark:border-zinc-800">
+                                        <thead><tr className="border-b border-ink-100 dark:border-ink-800">
                                             <th className={tableHead}>Date</th><th className={tableHead}>Stock</th><th className={tableHead}>Side</th>
                                             <th className={tableHead}>Qty</th><th className={tableHead}>Price</th><th className={tableHead}>Value</th>
                                             <th className={tableHead}>Charges</th><th className={tableHead}>Realised P&amp;L</th>
                                         </tr></thead>
-                                        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                                        <tbody className="divide-y divide-ink-100 dark:divide-ink-800">
                                             {filteredOrders.map(o => (
-                                                <tr key={o.orderId} onClick={() => navigate(`/stock/${o.symbol}`)} className="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-                                                    <td className={`${tableCell} text-zinc-500`}>{new Date(o.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}</td>
+                                                <tr key={o.orderId} onClick={() => navigate(`/stock/${o.symbol}`)} className="cursor-pointer hover:bg-ink-50 dark:hover:bg-ink-800/50">
+                                                    <td className={`${tableCell} text-ink-500`}>{new Date(o.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}</td>
                                                     <td className={`${tableCell} font-medium`}>{ticker(o.symbol)}</td>
                                                     <td className={tableCell}>
-                                                        <span className={o.type === 'BUY' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>{o.type === 'BUY' ? 'Buy' : 'Sell'}</span>
+                                                        <span className={o.type === 'BUY' ? 'text-gain-600 dark:text-gain-400' : 'text-loss-600 dark:text-loss-400'}>{o.type === 'BUY' ? 'Buy' : 'Sell'}</span>
                                                     </td>
                                                     <td className={tableCell}>{o.quantity}</td>
                                                     <td className={tableCell}>{price(o.price)}</td>
                                                     <td className={tableCell}>{rupees(o.totalAmount)}</td>
-                                                    <td className={`${tableCell} text-zinc-500`}>{rupees(o.fees)}</td>
-                                                    <td className={tableCell}>{o.realizedPnL == null ? <span className="text-zinc-400">—</span> : <Delta value={o.realizedPnL} kind="rupees" />}</td>
+                                                    <td className={`${tableCell} text-ink-500`}>{rupees(o.fees)}</td>
+                                                    <td className={tableCell}>{o.realizedPnL == null ? <span className="text-ink-400">—</span> : <Delta value={o.realizedPnL} kind="rupees" />}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -182,7 +182,7 @@ export default function Portfolio() {
                         <div className="relative flex justify-center py-2">
                             <Donut slices={slices} />
                             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                <span className="text-xs text-zinc-500">Invested</span>
+                                <span className="text-xs text-ink-500">Invested</span>
                                 <span className="text-lg font-semibold tabular-nums">
                                     {account?.totalValue ? `${((holdingsValue / account.totalValue) * 100).toFixed(1)}%` : '—'}
                                 </span>
@@ -192,8 +192,8 @@ export default function Portfolio() {
                             {slices.map(s => (
                                 <li key={s.label} className="flex items-center gap-2 text-sm">
                                     <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: s.color }} />
-                                    <span className="flex-1 truncate text-zinc-700 dark:text-zinc-300">{s.label}</span>
-                                    <span className="tabular-nums text-zinc-500">{rupees(s.value, true)}</span>
+                                    <span className="flex-1 truncate text-ink-700 dark:text-ink-300">{s.label}</span>
+                                    <span className="tabular-nums text-ink-500">{rupees(s.value, true)}</span>
                                     <span className="w-12 text-right tabular-nums font-medium">{((s.value / sliceTotal) * 100).toFixed(1)}%</span>
                                 </li>
                             ))}
